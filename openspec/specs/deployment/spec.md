@@ -27,7 +27,7 @@ push 到 `main` SHALL 自動部署 GitHub Pages 與 `salt.yanchen.app`，線上�
 
 ## Evidence and limits
 
-「已驗」表示 2026-12-04 在 `436833f` 執行通過；條件編號對應 `docs/spec/01-flow.md`。
+「已驗」表示 2026-12-06 在本分支（基於 `436833f`）執行通過；條件編號對應 `docs/spec/01-flow.md`。
 
 | 需求 | 條件 | 測試檔 | 測試名稱 | 狀態 |
 |---|---|---|---|---|

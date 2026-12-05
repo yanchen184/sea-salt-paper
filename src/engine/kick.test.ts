@@ -108,6 +108,51 @@ describe('G10 踢出玩家', () => {
     expect(t.phase).toBe('chooseDrawn')
   })
 
+  it('[G10-6] 牌庫已空且無人宣告時踢出目前玩家，本局作廢', () => {
+    let s = setup({ players: 3, deck: ['shell-1', 'shell-2'], phase: 'draw', current: 1 })
+    s = act(s, 'b', { type: 'DRAW_DECK' })
+    expect(s.deck).toHaveLength(0)
+    const t = kick(s, 'b')
+    expect(t.status).toBe('roundEnd')
+    expect(t.roundResult?.reason).toBe('void')
+    expect(t.roundResult?.scores.map((sc) => [sc.playerId, sc.gained])).toEqual([
+      ['a', 0],
+      ['c', 0],
+    ])
+    expect(getLegalActions(t, 'c').isMyTurn).toBe(false)
+    expect(ids(t.removed).sort()).toEqual(['shell-1', 'shell-2'])
+  })
+
+  it('[G10-6] 牌庫已空且無人宣告、目前玩家在出牌階段被踢，本局作廢', () => {
+    const t = kick(setup({ players: 3, deck: [], discards: [['fish-1'], []], current: 0 }), 'a')
+    expect(t.status).toBe('roundEnd')
+    expect(t.roundResult?.reason).toBe('void')
+    const next = act(t, 'b', { type: 'NEXT_ROUND' })
+    expect(next.status).toBe('playing')
+    expect(next.round).toBe(t.round + 1)
+  })
+
+  it('[G10-6] 牌庫已空但有 LAST CHANCE 宣告時踢出目前玩家，輪到下一位', () => {
+    let s = act(setup({ players: 3, hands: [[], [], SEVEN_A], deck: ['shell-5'], current: 2 }), 'c', {
+      type: 'DECLARE',
+      kind: 'lastChance',
+    })
+    s = act(s, 'a', { type: 'DRAW_DECK' })
+    expect(s.deck).toHaveLength(0)
+    const t = kick(s, 'a')
+    expect(t.status).toBe('playing')
+    expect(t.players[t.current]?.id).toBe('b')
+    const ended = act(t, 'b', { type: 'END_TURN' })
+    expect(ended.roundResult?.reason).toBe('lastChance')
+  })
+
+  it('[G10-6] 牌庫已空時踢出的不是目前玩家，目前玩家結束回合才作廢', () => {
+    const t = kick(setup({ players: 3, deck: [], current: 0 }), 'c')
+    expect(t.status).toBe('playing')
+    expect(t.players[t.current]?.id).toBe('a')
+    expect(act(t, 'a', { type: 'END_TURN' }).roundResult?.reason).toBe('void')
+  })
+
   it('[G10-4] 被踢者是 LAST CHANCE 宣告者時宣告取消，這局照常進行', () => {
     const s = act(setup({ players: 3, hands: [SEVEN_A, [], []] }), 'a', { type: 'DECLARE', kind: 'lastChance' })
     expect(s.declaration?.playerId).toBe('a')

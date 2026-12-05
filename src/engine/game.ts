@@ -568,7 +568,8 @@ export function removePlayer(state: GameState, playerId: string): ActionResult {
       addLog(s, `${kicked.name} 的 LAST CHANCE 宣告取消`)
     }
     if (wasCurrent) {
-      if (s.declaration?.kind === 'lastChance' && currentPlayer(s).id === s.declaration.playerId) finishRound(s)
+      if (s.deck.length === 0 && !s.declaration) voidRound(s)
+      else if (s.declaration?.kind === 'lastChance' && currentPlayer(s).id === s.declaration.playerId) finishRound(s)
       else beginTurn(s)
     }
   }
