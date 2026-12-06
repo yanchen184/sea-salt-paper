@@ -120,6 +120,8 @@ export interface GameState {
   round: number
   targetScore: number
   roundStarter: number
+  /** 本局起始玩家已被踢出；roundStarter 此時指向被踢者的下一位 */
+  starterLeft?: boolean
   current: number
   phase: Phase
   status: GameStatus
