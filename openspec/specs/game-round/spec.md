@@ -127,3 +127,6 @@
 | 宣告與回合結束 | G6-1 | `src/engine/game.test.ts` | `[G6-1] 牌庫空且無人宣告 → 本局作廢 0 分`、`[G6-1] 牌庫空但已有 LAST CHANCE 時不作廢` | 已驗 |
 | 宣告與回合結束 | G6-2 | `src/engine/game.test.ts` | `[G6-2] LAST CHANCE 中帆船額外回合照常` | 已驗 |
 | 宣告與回合結束 | G6-3 | `src/engine/game.test.ts` | `[G6-3] 輪替順序正確` | 已驗 |
+
+- 作廢局的下一局起始玩家依規則 §2 為「上一局起始玩家的下一位」。官方英文規則書寫「The player to the left of the one who ended the previous round starts.」，沒有說作廢局由誰結束；待尊上決定，目前維持 §2。
+- LAST CHANCE 期間牌庫耗盡時照常輪完並計分（§3.4 第 2 項、§3.1「無牌可取」）。官方英文規則書的 Special case「If the deck is empty at the end of a player's turn, the round ends immediately without scoring.」沒有排除已宣告的情況；RulesPal FAQ 標為 official，說 2024 年出版社代表在 BGG 確認包含 LAST CHANCE 後的回合。待尊上決定，目前維持 §3.4。

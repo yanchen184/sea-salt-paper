@@ -33,13 +33,13 @@
 |---|---|
 | OpenSpec 2.3.0 嚴格驗證 | ✅ 6 份通過 |
 | 型別檢查、建置 | ✅ 通過；建置警告有 chunk 超過 500 kB |
-| 單元測試 | ✅ 170/170 |
+| 單元測試 | ✅ 174/174 |
 | Firestore emulator 測試 | ✅ 45/45 |
 | Flow Board 測試 | ✅ 6/6 |
 | 本機 E2E | ✅ 48/48 |
 | 線上測試 S4-1～S4-3 | ❌ 未執行，會寫入正式 Firestore |
 
-117 個驗收條件都有對應需求，其中 114 個有通過的測試。以上為 2026-12-06 加入 G10-6 後重跑的結果。
+118 個驗收條件都有對應需求，其中 115 個有通過的測試。以上為 2026-12-06 加入 G10-7 後重跑的結果。
 
 本次未附資料庫截圖，原因：測試只寫入本機 emulator，測試結束時 emulator 已關閉，資料沒有保留。
 
@@ -66,6 +66,6 @@
 3. 實體手機與真人多人試玩。
 4. 已修正：牌庫已空且無人宣告時踢出當前玩家，本局立刻作廢（規則 §8、條件 G10-6）。依據：規則 §3.4 第 2 項與原始規則「牌庫在玩家回合結束時為空，本局立即結束、不計分」（[RulesPal](https://www.rulespal.com/sea-salt-n-paper/rulebook) 的 Special case）；踢出視同被踢者回合結束。
 5. `board-game-sea-salt-paper` 的 GitHub 首頁連結仍指向 404 的網址，本次沒有修改。
-6. 待尊上決定：回合中途踢出本局起始玩家、之後本局作廢時，下一局由起始玩家座位上的下一位再往後一位開始；規則 §2、§8 沒有寫起始玩家被踢的情況。
-7. 作廢局的下一局起始玩家：規則 §2 定為「上一局起始玩家的下一位」，原始規則寫「結束上一局的玩家的左手邊」。
-8. LAST CHANCE 期間牌庫耗盡：規則 §3.4 只在本局無人宣告時作廢，LAST CHANCE 輪完照常計分；RulesPal 的 Special case 寫在 LAST CHANCE 段落之後，原文沒有排除已宣告的情況。
+6. 已修正：回合中途踢出本局起始玩家、之後本局作廢時，下一局原本由被踢者的下一位再往後一位開始，作廢後才踢則由下一位開始。現在兩者都由被踢者的下一位開始（規則 §8、條件 G10-7）。平手判定的座位順序不變。
+7. 待尊上決定，維持現狀：作廢局的下一局起始玩家。規則 §2 定為「上一局起始玩家的下一位」。[官方英文規則書](https://nastol.io/storage/games/files/sea_salt_paper/885833/SSAP_rulebook_EN-3.pdf)寫「The player to the left of the one who ended the previous round starts.」，沒有說作廢局由誰「結束」；[RulesPal FAQ](https://rulespal.com/sea-salt-n-paper/faq)對這句的解讀只提到 STOP 與 LAST CHANCE。若把牌庫耗盡那位玩家視為結束者，下一局應由他的左手邊開始。
+8. 待尊上決定，維持現狀：LAST CHANCE 期間牌庫耗盡。規則 §3.4 只在本局無人宣告時作廢，§3.1 的「無牌可取」（`c627bb1`）讓 LAST CHANCE 輪完照常計分。[官方英文規則書](https://nastol.io/storage/games/files/sea_salt_paper/885833/SSAP_rulebook_EN-3.pdf)的 Special case 寫「If the deck is empty at the end of a player's turn, the round ends immediately without scoring.」，沒有排除已宣告的情況。[RulesPal FAQ](https://rulespal.com/sea-salt-n-paper/faq)把這題標為 official，寫明包含 LAST CHANCE 後的最後回合，並說 2024 年出版社代表在 BGG 討論串 3357036 確認過。BGG 本次回 403，原帖沒有讀到。若照原文改，§3.1「無牌可取」也不再需要。
