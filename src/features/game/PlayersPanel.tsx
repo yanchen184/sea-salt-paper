@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { GameState, PlayerState } from '../../engine'
 import { isAiUid } from '../../firebase/aiSeats'
+import { isLobbyUid } from '../../lib/lobby'
 import type { Room } from '../../firebase/types'
 import { useAnimations } from '../../lib/motion'
 import { CardBack, CardView } from './CardView'
@@ -150,6 +151,11 @@ export function SeatTitle({ player, info }: { player: PlayerState; info: SeatInf
       {isAiUid(player.id) && (
         <Badge className="bg-violet-100 text-violet-800" testId="ai-badge">
           AI
+        </Badge>
+      )}
+      {isLobbyUid(player.id) && (
+        <Badge className="bg-emerald-100 text-emerald-800" testId="lobby-badge">
+          大廳
         </Badge>
       )}
       {info.isCurrent && <Badge className="bg-amber-400 text-amber-950">行動中</Badge>}

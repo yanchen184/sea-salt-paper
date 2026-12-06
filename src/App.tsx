@@ -24,5 +24,5 @@ export default function App() {
   if (route.name === 'room' && isValidNickname(nickname)) {
     return <RoomPage key={route.code} code={route.code} uid={uid} nickname={nickname} />
   }
-  return <HomePage uid={uid} initialCode={route.name === 'room' ? route.code : ''} onEnter={setNickname} />
+  return <HomePage uid={uid} displayName={auth.user.displayName} initialCode={route.name === 'room' ? route.code : ''} onEnter={setNickname} />
 }

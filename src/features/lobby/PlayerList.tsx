@@ -1,4 +1,5 @@
 import { isAiUid } from '../../firebase/aiSeats'
+import { isLobbyUid } from '../../lib/lobby'
 import type { Room } from '../../firebase/types'
 
 interface PlayerListProps {
@@ -21,6 +22,11 @@ export function PlayerList({ room, uid, isOffline, onRemoveAi }: PlayerListProps
           {isAiUid(p.uid) && (
             <Badge className="bg-violet-100 text-violet-800" testId="ai-badge">
               AI
+            </Badge>
+          )}
+          {isLobbyUid(p.uid) && (
+            <Badge className="bg-emerald-100 text-emerald-800" testId="lobby-badge">
+              大廳
             </Badge>
           )}
           {isOffline(p.uid) && (

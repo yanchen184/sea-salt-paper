@@ -1,7 +1,16 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app'
-import { connectAuthEmulator, getAuth, onAuthStateChanged, signInAnonymously, type User } from 'firebase/auth'
+import {
+  connectAuthEmulator,
+  getAuth,
+  onAuthStateChanged,
+  signInAnonymously,
+  signInWithCustomToken,
+  signOut,
+  type User,
+} from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
-import { AUTH_EMULATOR_URL, EMULATOR_PROJECT_ID, FIRESTORE_EMULATOR } from './emulator'
+import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
+import { AUTH_EMULATOR_URL, EMULATOR_PROJECT_ID, FIRESTORE_EMULATOR, FUNCTIONS_EMULATOR } from './emulator'
 import { createRoomRepository } from './rooms'
 
 const useEmulator = import.meta.env.VITE_USE_EMULATOR === 'true'
@@ -24,11 +33,13 @@ function readConfig(): FirebaseOptions {
 
 const app = initializeApp(readConfig())
 const auth = getAuth(app)
+const functions = getFunctions(app)
 export const db = getFirestore(app)
 
 if (useEmulator) {
   connectAuthEmulator(auth, AUTH_EMULATOR_URL, { disableWarnings: true })
   connectFirestoreEmulator(db, FIRESTORE_EMULATOR.host, FIRESTORE_EMULATOR.port)
+  connectFunctionsEmulator(functions, FUNCTIONS_EMULATOR.host, FUNCTIONS_EMULATOR.port)
 }
 
 export const rooms = createRoomRepository(db)
@@ -43,4 +54,18 @@ export function watchUser(onUser: (user: User) => void, onError: (error: Error) 
     },
     onError,
   )
+}
+
+const callLobbyLogin = httpsCallable<{ ticket: string }, { token: string; uid: string }>(functions, 'lobbyLogin')
+
+/** 把大廳票證交給 lobbyLogin 驗證，再用回傳的自訂 token 登入 Firebase */
+export async function signInWithLobbyTicket(ticket: string): Promise<User> {
+  const { data } = await callLobbyLogin({ ticket })
+  const credential = await signInWithCustomToken(auth, data.token)
+  return credential.user
+}
+
+/** 登出 Firebase；watchUser 會再自動匿名登入成訪客 */
+export function signOutUser(): Promise<void> {
+  return signOut(auth)
 }

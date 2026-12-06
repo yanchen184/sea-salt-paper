@@ -2,19 +2,23 @@ import { useState, type FormEvent } from 'react'
 import { describeError, navigate } from '../../app/hooks'
 import { ErrorBanner } from '../../app/ErrorBanner'
 import { rooms } from '../../firebase/app'
+import { lobbyNickname } from '../../lib/lobby'
 import { isValidNickname, loadNickname, NICKNAME_MAX, normalizeNickname, saveNickname } from '../../lib/nickname'
 import { isRoomCode, normalizeRoomCode, ROOM_CODE_LENGTH } from '../../lib/roomCode'
+import { AccountPanel } from './AccountPanel'
 
 const SOLO_AI_COUNTS = [1, 2, 3] as const
 
 interface HomePageProps {
   uid: string
+  /** Firebase 帳號的顯示名稱；大廳帳號是大廳名稱，訪客為 null */
+  displayName: string | null
   initialCode?: string
   /** 建立或加入成功、即將進入房間時呼叫 */
   onEnter: (name: string) => void
 }
 
-export function HomePage({ uid, initialCode = '', onEnter }: HomePageProps) {
+export function HomePage({ uid, displayName, initialCode = '', onEnter }: HomePageProps) {
   const [nickname, setNickname] = useState(loadNickname)
   const [code, setCode] = useState(initialCode)
   const [busy, setBusy] = useState(false)
@@ -28,6 +32,11 @@ export function HomePage({ uid, initialCode = '', onEnter }: HomePageProps) {
     setNickname(value)
     const normalized = normalizeNickname(value)
     if (isValidNickname(normalized)) saveNickname(normalized)
+  }
+
+  function applyLobbyName(lobbyName: string) {
+    const fromLobby = lobbyNickname(lobbyName)
+    if (isValidNickname(fromLobby)) changeNickname(fromLobby)
   }
 
   async function run(task: () => Promise<string>) {
@@ -70,6 +79,8 @@ export function HomePage({ uid, initialCode = '', onEnter }: HomePageProps) {
         <h1 className="text-4xl font-bold text-heading">海鹽與紙</h1>
         <p className="mt-2 text-sm text-ink-muted">Sea Salt &amp; Paper · 線上 2–4 人</p>
       </header>
+
+      <AccountPanel uid={uid} displayName={displayName} onLobbyName={applyLobbyName} />
 
       <section className="space-y-2 rounded-2xl bg-surface p-5 shadow-sm">
         <label htmlFor="nickname" className="block text-sm font-medium text-ink">

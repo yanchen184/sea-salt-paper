@@ -1,0 +1,98 @@
+{
+  "run": "mxc397te",
+  "afterTurns": {
+    "round": 1,
+    "version": 12,
+    "fields": [
+      [
+        "lobby-816fea88-ffd2-4038-82d8-ab1a8ceb4b7c",
+        2,
+        0
+      ],
+      [
+        "lobby-87e96fa4-680a-401a-b13b-37bed1a7c218",
+        0,
+        1
+      ],
+      [
+        "5sc7LDEfeN6a654XYB8sbtHNQckM",
+        0,
+        1
+      ]
+    ]
+  },
+  "finished": {
+    "code": "7JA6",
+    "status": "finished",
+    "gameStatus": "gameOver",
+    "scores": [
+      [
+        "lobby-816fea88-ffd2-4038-82d8-ab1a8ceb4b7c",
+        "大廳阿明",
+        41
+      ],
+      [
+        "lobby-87e96fa4-680a-401a-b13b-37bed1a7c218",
+        "大廳小花",
+        12
+      ],
+      [
+        "5sc7LDEfeN6a654XYB8sbtHNQckM",
+        "訪客小海",
+        10
+      ]
+    ]
+  },
+  "permissions": {
+    "nonMemberRead": {
+      "status": 403,
+      "error": "PERMISSION_DENIED"
+    },
+    "nonMemberUpdate": {
+      "status": 403,
+      "error": "PERMISSION_DENIED"
+    },
+    "impersonateHost": {
+      "status": 403,
+      "error": "PERMISSION_DENIED"
+    },
+    "writeOthersPresence": {
+      "status": 403,
+      "error": "PERMISSION_DENIED"
+    },
+    "memberReadOwnRoom": {
+      "status": 200,
+      "error": null
+    }
+  },
+  "privateRoom": "X55Z",
+  "wrongTickets": {
+    "11-wrong-ticket-other-game": "大廳帳號登入失敗：票證不是給這款遊戲的",
+    "12-wrong-ticket-forged-account": "大廳帳號登入失敗：票證簽章無效",
+    "13-wrong-ticket-garbage": "大廳帳號登入失敗：票證格式錯誤"
+  },
+  "sessionAfterLogout": {
+    "user": null
+  },
+  "uids": {
+    "ming": "lobby-816fea88-ffd2-4038-82d8-ab1a8ceb4b7c",
+    "hua": "lobby-87e96fa4-680a-401a-b13b-37bed1a7c218",
+    "guest": "5sc7LDEfeN6a654XYB8sbtHNQckM",
+    "mallory": "lobby-7afbdb31-a82e-422b-8848-6edc0f7ad48f"
+  },
+  "accounts": {
+    "ming": {
+      "name": "大廳阿明",
+      "email": "ming-mxc397te@example.test"
+    },
+    "hua": {
+      "name": "大廳小花",
+      "email": "hua-mxc397te@example.test"
+    },
+    "mallory": {
+      "name": "大廳試錯",
+      "email": "mallory-mxc397te@example.test"
+    }
+  },
+  "code": "7JA6"
+}
