@@ -75,3 +75,35 @@ npx playwright test --config playwright.live.config.ts -g "S4-1|S4-2"
 ```
 
 2026-12-08 結果：S4-1、S4-2 通過（3.0 分鐘）。兩組既有帳號從大廳登入後進同一房，打 7 局，客人 46 分、房主 32 分，客人獲勝。
+
+## 5. VDD（影片驗收）
+
+正式站真實操作錄影，不改遊戲規則。播放頁：https://html.yanchen.app/sea-salt-videos/ 。mp4 放 [GitHub Release vdd-2026-12-08](https://github.com/yanchen184/sea-salt-paper/releases/tag/vdd-2026-12-08)。
+
+製作方式（帳號檔同 §4，不進 repo）：
+
+```powershell
+$env:LIVE_ACCOUNTS_FILE='<帳號檔路徑>'
+node vdd/record.mjs <素材資料夾>          # 雙 context 錄房主與客人，輸出 host.webm、guest.webm、timeline.json
+node vdd/compose.mjs <素材資料夾>         # 驗收片：左右並排＋步驟字幕，第 2 局起快轉
+node vdd/promo.mjs <素材資料夾>           # 宣傳片：標題卡＋真實片段＋結尾卡
+```
+
+| 影片 | 長度 | 解析度 | 判定 |
+|---|---|---|---|
+| [sea-salt-acceptance.mp4](https://github.com/yanchen184/sea-salt-paper/releases/download/vdd-2026-12-08/sea-salt-acceptance.mp4)（第 2 次錄） | 1:46 | 1920×1080 | pass |
+| [sea-salt-promo.mp4](https://github.com/yanchen184/sea-salt-paper/releases/download/vdd-2026-12-08/sea-salt-promo.mp4)（第 2 次錄） | 0:56 | 1920×1080 | pass |
+| [sea-salt-acceptance-take1.mp4](https://github.com/yanchen184/sea-salt-paper/releases/download/vdd-2026-12-08/sea-salt-acceptance-take1.mp4) | 1:44 | 1920×1080 | pass |
+| [sea-salt-promo-take1.mp4](https://github.com/yanchen184/sea-salt-paper/releases/download/vdd-2026-12-08/sea-salt-promo-take1.mp4) | 0:56 | 1920×1080 | pass（有一格換頁過渡畫面） |
+
+逐格檢查（contact sheet 每秒一格）：
+
+- 開頭雙方大廳正常，帳號名稱已模糊；從大廳進遊戲、開房、用房號加入。
+- 第一局字幕與畫面動作一致（例：打出兩條魚 → 從牌庫多抽 1 張）。
+- 結尾雙方畫面同一位贏家與同一比分：第 2 次錄玩家甲 42：30，第 1 次錄玩家乙 42：30。
+
+2026-12-08 發布驗證：播放頁 HTTP 200；兩支 mp4 的 Content-Length 與本機檔案大小一致；Playwright 開播放頁，兩支影片都能載入並播放約 4 秒、未停住。
+
+待修清單：本輪錄影未發現遊戲缺陷。
+
+未驗：聽覺（影片無音軌）、手機實機播放。
