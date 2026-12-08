@@ -1,16 +1,16 @@
 ## Purpose
 
-描述 `main` 如何自動部署到 GitHub Pages 與 `salt.yanchen.app`，以及公開流程圖頁顯示哪些內容。內容是 `436833f` 的現況。
+描述 `main` 如何自動部署到 Cloudflare Worker（`salt.yanchen.app`），以及公開流程圖頁顯示哪些內容。內容是 Worker 改版後的現況。
 
 ## Requirements
 
 ### Requirement: main 自動部署
-push 到 `main` SHALL 自動部署 GitHub Pages 與 `salt.yanchen.app`，線上頁面 SHALL 標示建置的 commit。
+push 到 `main` SHALL 先跑測試，通過後自動部署 Cloudflare Worker 到 `salt.yanchen.app`；線上頁面 SHALL 標示建置的 commit，`/api/ws` 對非 WebSocket 請求 SHALL 回 426。
 
 #### Scenario: 核對線上版本
 
-- **WHEN** 讀取兩個線上網址的 commit 標示
-- **THEN** 兩者都等於 `main` 最新 commit
+- **WHEN** 讀取線上網址的 commit 標示並以一般 HTTP 請求 `/api/ws`
+- **THEN** commit 等於 `main` 最新 commit，`/api/ws` 回 426
 
 #### Scenario: 線上對局
 
@@ -27,7 +27,7 @@ push 到 `main` SHALL 自動部署 GitHub Pages 與 `salt.yanchen.app`，線上�
 
 ## Evidence and limits
 
-「已驗」表示 2026-12-06 在本分支（基於 `436833f`）執行通過；條件編號對應 `docs/spec/01-flow.md`。
+「已驗」表示 2026-12-08 在本分支執行通過；條件編號對應 `docs/spec/01-flow.md`。
 
 | 需求 | 條件 | 測試檔 | 測試名稱 | 狀態 |
 |---|---|---|---|---|
@@ -39,5 +39,5 @@ push 到 `main` SHALL 自動部署 GitHub Pages 與 `salt.yanchen.app`，線上�
 | 公開流程圖 | S7-3 | `tests/e2e/flow-page.spec.ts` | `[S7-3] 頁面標示建置時的 commit；CI 用 VITE_COMMIT_SHA／GITHUB_SHA，本機用 HEAD` | 已驗 |
 | 公開流程圖 | S7-4 | `tests/e2e/flow-page.spec.ts` | `[S7-4] 匯出只新增 flow/index.html，遊戲本身的檔案不變` | 已驗 |
 
-- 2026-12-04 讀取兩個線上網址，commit 標示都是 `436833f`，等於當時的 `main`。這是人工核對，不是 S4-1 的測試。
-- S4-1～S4-3 的測試在 `tests/live`，會寫入正式 Firestore，本次沒有執行。
+- S4-1 由 `.github/workflows/deploy-salt.yml` 在部署後檢查：線上 commit 標示等於這次的 commit，`/api/ws` 回 426。這是 CI 步驟，不是帶編號的測試。
+- S4-2、S4-3 的測試在 `tests/live`，要對正式站開房對局，本次沒有執行。

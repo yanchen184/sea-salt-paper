@@ -13,17 +13,16 @@
     "flow:board": "tsx scripts/flow-board/server.ts",
     "flow": "tsx scripts/flow-board/cli.ts",
     "test:board": "vitest run --config vitest.board.config.ts",
-    "flow:status": "firebase emulators:exec --only auth,firestore --project demo-sea-salt \"tsx scripts/flow-status.ts\"",
-    "manual:screens": "firebase emulators:exec --only auth,firestore --project demo-sea-salt \"playwright test --config playwright.manual.config.ts\"",
-    "test:emu": "firebase emulators:exec --only auth,firestore --project demo-sea-salt \"vitest run --config vitest.emu.config.ts && playwright test\""
+    "flow:status": "tsx scripts/flow-status.ts",
+    "manual:screens": "playwright test --config playwright.manual.config.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "firebase": "^12.19.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^5.0.2",
+    "@cloudflare/workers-types": "^5.20261127.1",
     "@playwright/test": "^1.64.0",
     "@types/node": "^24.19.1",
     "@types/react": "^19.3.0",
@@ -35,6 +34,7 @@
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "vite": "^7.3.7",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "wrangler": "^4.169.1"
   }
 }

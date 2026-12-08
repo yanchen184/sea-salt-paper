@@ -1,9 +1,21 @@
 import { placeGame } from './admin'
 import { expect, test, createRoom, joinRoom, openHome, playerNames } from './helpers'
+import { LOBBY_ORIGIN, WEB_PORT } from './ports'
 
-test('[A1-1] 首次進站自動匿名登入，暱稱 1–12 字才能建立或加入', async ({ browser }) => {
+test('[A1-1] 未登入大廳只看得到登入按鈕，按下轉到大廳登入頁並帶回本頁網址', async ({ browser }) => {
+  const page = await (await browser.newContext()).newPage()
+  await page.goto('./')
+  await expect(page.getByTestId('nickname')).toHaveCount(0)
+  await page.getByTestId('lobby-login').click()
+  await expect(page).toHaveURL((url) => url.origin === LOBBY_ORIGIN && (url.searchParams.get('return') ?? '').startsWith(`http://localhost:${WEB_PORT}/sea-salt-paper/`))
+})
+
+test('[A1-1] 登入後暱稱預設為大廳名稱，1–12 字才能建立或加入', async ({ browser }) => {
   const page = await openHome(browser)
   const create = page.getByTestId('create-room')
+  await expect(page.getByTestId('nickname')).toHaveValue(/^玩家\d+$/)
+  await expect(create).toBeEnabled()
+  await page.getByTestId('nickname').fill('')
   await expect(create).toBeDisabled()
   await page.getByTestId('nickname').fill('   ')
   await expect(create).toBeDisabled()

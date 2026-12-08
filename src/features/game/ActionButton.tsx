@@ -30,7 +30,7 @@ export function ActionButton({ hint, busy, onClick, testId, tone = 'primary', hi
         title={hint.reason ?? undefined}
         aria-describedby={caption ? reasonId : undefined}
         onClick={onClick}
-        className={`rounded-lg px-3 py-1.5 text-xs font-semibold sm:text-sm shadow-sm transition disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted disabled:ring-0 ${TONES[tone]}`}
+        className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold sm:text-sm shadow-sm transition disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted disabled:ring-0 ${TONES[tone]}`}
       >
         {children}
       </button>

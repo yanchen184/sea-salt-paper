@@ -1,5 +1,5 @@
 import { getLegalActions, type GameState, type RoundResult } from '../../engine'
-import { MIN_PLAYERS } from '../../firebase/rooms'
+import { MIN_PLAYERS } from '../../rooms/types'
 import { ActionButton } from './ActionButton'
 import type { Hint } from './actionHints'
 import { CardView } from './CardView'

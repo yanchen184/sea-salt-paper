@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Action, GameState } from '../../../engine'
 import { act, card, setup } from '../../../engine/test-helpers'
+import { hiddenCard, isHiddenCard } from '../../../rooms/hidden'
 import { planAnimation } from './plan'
 import { animReducer, initAnim, type AnimState } from './queue'
 
@@ -87,6 +88,23 @@ describe('S8 動畫規劃', () => {
     expect(planAnimation(picked.event, picked.before, 'b')).toEqual([
       { flights: [{ from: 'pile-0', to: 'seat-a', card: null, flip: false }], spread: null, banner: null },
     ])
+  })
+
+  it('[S8-4] 螃蟹（伺服器遮蔽視角）：打牌者攤開揭露後的真牌，其他人只看到遮蔽牌', () => {
+    const played = after(setup({ hands: [['crab-1', 'crab-2']], discards: [['shell-1', 'mermaid-1'], []] }), 'a', {
+      type: 'PLAY_DUO',
+      cardIds: ['crab-1', 'crab-2'],
+      crab: { pile: 0 },
+    })
+    const mask = (state: GameState): GameState => {
+      const [pile0, pile1] = state.discards
+      const cards = pile0.cards.map((c, i) => (i === pile0.cards.length - 1 ? c : hiddenCard(c.id)))
+      return { ...state, discards: [{ ...pile0, cards }, pile1] }
+    }
+    const before = mask(played.before)
+    expect(planAnimation(played.event, before, 'a', played.next)[1]?.spread?.cards).toEqual([card('shell-1'), card('mermaid-1')])
+    const othersSee = planAnimation(played.event, before, 'b', mask(played.next))[1]?.spread?.cards ?? []
+    expect(othersSee.map(isHiddenCard)).toEqual([true, false])
   })
 
   it('[S8-5] 宣告：顯示宣告者與種類', () => {

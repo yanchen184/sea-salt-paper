@@ -6,7 +6,12 @@ process.env.VITE_COMMIT_SHA ??= 'dev'
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/sea-salt-paper/',
   plugins: [react()],
+  server: {
+    proxy: {
+      '/api': { target: process.env.GAME_SERVER ?? 'http://localhost:8787', ws: true },
+    },
+  },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'worker/**/*.test.ts'],
   },
 })

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import type { User } from 'firebase/auth'
-import { FirebaseError } from 'firebase/app'
-import { watchUser } from '../firebase/app'
-import { RoomError } from '../firebase/types'
+import { RoomError } from '../rooms/types'
+import type { Account } from '../services/connection'
+import { describeLobbyError, lobbySession } from '../services/lobby'
+import { rooms } from '../services/rooms'
 import { isRoomCode, normalizeRoomCode } from '../lib/roomCode'
 
 export type Route = { name: 'home' } | { name: 'room'; code: string }
@@ -35,36 +35,42 @@ export function useHashRoute(): Route {
   return route
 }
 
-export type AuthState = { status: 'loading' } | { status: 'ready'; user: User } | { status: 'error'; message: string }
+export type SessionState =
+  | { status: 'loading' }
+  | { status: 'anonymous' }
+  | { status: 'ready'; account: Account }
+  | { status: 'error'; message: string }
 
-export function useAuthUser(): AuthState {
-  const [state, setState] = useState<AuthState>({ status: 'loading' })
-  useEffect(
-    () =>
-      watchUser(
-        (user) => setState({ status: 'ready', user }),
-        (error) => setState({ status: 'error', message: describeError(error) }),
-      ),
-    [],
-  )
-  return state
-}
-
-/** 每隔 intervalMs 回傳目前時間，用來重新判斷離線 */
-export function useNow(intervalMs: number): number {
-  const [now, setNow] = useState(() => Date.now())
+/** 讀大廳登入狀態；已登入就用大廳票證連上對局伺服器 */
+export function useSession(): SessionState {
+  const [state, setState] = useState<SessionState>({ status: 'loading' })
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), intervalMs)
-    return () => clearInterval(timer)
-  }, [intervalMs])
-  return now
+    let cancelled = false
+    const settle = (next: SessionState) => !cancelled && setState(next)
+    async function load() {
+      let user
+      try {
+        user = await lobbySession()
+      } catch (error) {
+        return settle({ status: 'error', message: describeLobbyError(error) })
+      }
+      if (!user) return settle({ status: 'anonymous' })
+      try {
+        settle({ status: 'ready', account: await rooms.connect() })
+      } catch (error) {
+        settle({ status: 'error', message: describeError(error) })
+      }
+    }
+    void load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return state
 }
 
 export function describeError(error: unknown): string {
   if (error instanceof RoomError) return error.message
-  if (error instanceof FirebaseError) {
-    if (error.code === 'permission-denied') return '沒有權限進行這個操作'
-    if (error.code === 'unavailable') return '連線中斷，請檢查網路後再試'
-  }
+  if (error instanceof Error && error.message) return error.message
   return '發生錯誤，請再試一次'
 }

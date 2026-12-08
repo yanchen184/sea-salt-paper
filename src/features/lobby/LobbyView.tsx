@@ -1,5 +1,5 @@
-import { MAX_PLAYERS, MIN_PLAYERS } from '../../firebase/rooms'
-import type { Room } from '../../firebase/types'
+import { MAX_PLAYERS, MIN_PLAYERS } from '../../rooms/types'
+import type { Room } from '../../rooms/types'
 import { PlayerList } from './PlayerList'
 
 interface LobbyViewProps {
@@ -35,7 +35,7 @@ export function LobbyView({ room, uid, isOffline, onStart, onAddAi, onRemoveAi, 
           type="button"
           data-testid="add-ai"
           onClick={onAddAi}
-          className="w-full rounded-lg border border-dashed border-line px-4 py-2 text-sm font-medium text-ink hover:bg-accent/10"
+          className="min-h-11 w-full rounded-lg border border-dashed border-line px-4 py-2 text-sm font-medium text-ink hover:bg-accent/10"
         >
           ＋ 加入 AI 玩家
         </button>

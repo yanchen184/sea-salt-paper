@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getLegalActions, type Action, type GameState } from '../../engine'
-import { rooms } from '../../firebase/app'
-import type { Room } from '../../firebase/types'
+import { rooms } from '../../services/rooms'
+import type { Room } from '../../rooms/types'
 import { turnText } from './actionHints'
 import { AnimationLayer } from './anim/AnimationLayer'
 import { useAnimatedGame } from './anim/useAnimatedGame'
@@ -44,7 +44,7 @@ export function GameView({ room, game: latest, uid, isOffline, run, onLeave }: G
     }
   }
 
-  const send = (action: Action) => perform(() => rooms.sendAction(room.code, uid, action, room.version))
+  const send = (action: Action) => perform(() => rooms.sendAction(room.code, action, room.version))
   const hostName = room.players.find((p) => p.uid === room.hostId)?.name ?? ''
   const declarer = game.declaration && game.players.find((p) => p.id === game.declaration?.playerId)
 
@@ -60,7 +60,13 @@ export function GameView({ room, game: latest, uid, isOffline, run, onLeave }: G
             <h2 data-testid="game-status" className="text-base font-bold text-heading sm:text-lg">
               {room.status === 'finished' ? '遊戲已結束' : '遊戲進行中'}
             </h2>
-            <span className="text-xs text-ink-muted">{`房號 ${room.code} · 第 ${game.round} 局 · 目標 ${game.targetScore} 分`}</span>
+            <span className="text-xs text-ink-muted">
+              <span className="whitespace-nowrap">{`房號 ${room.code}`}</span>
+              {' · '}
+              <span className="whitespace-nowrap">{`第 ${game.round} 局`}</span>
+              {' · '}
+              <span className="whitespace-nowrap">{`目標 ${game.targetScore} 分`}</span>
+            </span>
           </div>
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <p data-testid="turn-text" className="min-w-0 flex-1 text-sm font-medium text-heading">
@@ -75,7 +81,7 @@ export function GameView({ room, game: latest, uid, isOffline, run, onLeave }: G
           )}
         </header>
 
-        <PlayersPanel room={room} game={game} uid={uid} isOffline={isOffline} busy={busy} onKick={(target) => perform(() => rooms.kickPlayer(room.code, uid, target))} />
+        <PlayersPanel room={room} game={game} uid={uid} isOffline={isOffline} busy={busy} onKick={(target) => perform(() => rooms.kickPlayer(room.code, target))} />
         <div className="flex min-h-0 flex-1 justify-center [align-items:safe_center]">
           {game.status === 'playing' && <TablePanel game={game} targets={pileTargets(game, legal, selected)} busy={busy} onAction={send} />}
         </div>
@@ -101,14 +107,14 @@ export function GameView({ room, game: latest, uid, isOffline, run, onLeave }: G
               isHost={room.hostId === uid}
               hostName={hostName}
               busy={busy}
-              onRestart={() => perform(() => rooms.restartGame(room.code, uid))}
+              onRestart={() => perform(() => rooms.restartGame(room.code))}
               onLeave={onLeave}
             />
           )}
           <ResultPanel game={game} uid={uid} isHost={room.hostId === uid} hostName={hostName} busy={busy} onNextRound={() => send({ type: 'NEXT_ROUND' })} />
         </ResultOverlay>
       )}
-      {playing && <AnimationLayer key={playing.seq} event={playing} before={game} viewerId={uid} onDone={done} />}
+      {playing && <AnimationLayer key={playing.seq} event={playing} before={game} after={latest} viewerId={uid} onDone={done} />}
     </section>
   )
 }
@@ -126,7 +132,7 @@ function ResultOverlay({ label, children }: { label: string; children: ReactNode
       aria-label={label}
       tabIndex={-1}
       data-testid="result-overlay"
-      className="fixed inset-0 z-[5] overflow-y-auto bg-black/40 px-3 pb-3 pt-14 outline-none"
+      className="fixed inset-0 z-[5] overflow-y-auto bg-black/40 px-3 pb-3 pt-[4.5rem] outline-none"
     >
       <div className="mx-auto max-w-2xl space-y-3">{children}</div>
     </div>

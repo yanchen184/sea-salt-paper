@@ -114,7 +114,7 @@ function nodeStatus(node: FlowNode, results: Map<string, ConditionResult>) {
 function main(): number {
   const nodes = parseFlow(readFileSync(FLOW_FILE, 'utf8'))
   const known = new Set(nodes.flatMap((n) => n.conditions))
-  const runs = [runVitest('unit', null), runVitest('emu', 'vitest.emu.config.ts'), runPlaywright('playwright', 'playwright-results.json', null)]
+  const runs = [runVitest('unit', null), runPlaywright('playwright', 'playwright-results.json', null)]
   if (process.env.LIVE_URL) runs.push(runPlaywright('live', 'playwright-live-results.json', 'playwright.live.config.ts'))
   const results = collectResults(runs)
 

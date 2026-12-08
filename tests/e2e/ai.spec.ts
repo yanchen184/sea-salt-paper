@@ -36,7 +36,7 @@ test('[A6-3] AI 座位標示 AI，不顯示離線，也沒有踢人按鈕', asyn
   await expect(ai.getByTestId('kick-player')).toHaveCount(0)
 })
 
-test('[S6-1] 輪到 AI 時房主的瀏覽器自動替它出手，回到真人的回合', async ({ browser }) => {
+test('[S6-1] 輪到 AI 時伺服器自動替它出手，回到真人的回合', async ({ browser }) => {
   const page = await openHome(browser)
   const code = await playSolo(page, 1)
   await placeGame(code, { phase: 'draw', current: 1, hands: [[], ['boat-1', 'boat-2']], discards: [['shell-1'], ['crab-1']] })
@@ -49,7 +49,7 @@ test('[S6-1] 輪到 AI 時房主的瀏覽器自動替它出手，回到真人的
   await expect(page.getByTestId('action-draw')).toBeEnabled()
 })
 
-test('[S6-3] 房主關掉頁面並離線超過 45 秒後，下一位真人成為房主並接手替 AI 出手', async ({ browser }) => {
+test('[S6-3] 房主離線逾時後下一位真人成為房主，AI 照常由伺服器出手', async ({ browser }) => {
   const host = await openHome(browser)
   const code = await createRoom(host, '房主')
   await host.getByTestId('add-ai').click()
@@ -58,7 +58,7 @@ test('[S6-3] 房主關掉頁面並離線超過 45 秒後，下一位真人成為
   await expect(playerNames(host)).toHaveText(['房主', 'AI 小蟹', '客人'])
   await host.getByTestId('start-game').click()
   await expect(guest.getByTestId('game-status')).toHaveText('遊戲進行中')
-  const [hostUid, , guestUid] = (await readRoom(code)).playerUids
+  const [hostUid, , guestUid] = (await readRoom(code)).players.map((p) => p.uid)
 
   await host.close()
   await markOffline(code, hostUid ?? '')
