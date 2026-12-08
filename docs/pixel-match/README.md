@@ -96,3 +96,17 @@
 
 - ✅ 19 項、⚠️ 9 項（功能狀態、資料限制、刻意省略）、❌ 2 項：大廳左卡高度、結算卡寬。
 - 兩項 ❌ 都是外框尺寸，內部字級與間距在容差內。
+
+## 3. 正式站比對（salt.yanchen.app，commit f3a5d1e）
+
+從大廳 game.yanchen.app 登入後，在 1440×900 截圖，帳號欄已遮蔽。左邊是目標稿，右邊是正式站。
+
+| 畫面 | 正式站截圖 | 並排比對 |
+|------|-----------|---------|
+| 大廳 | `live/desktop-1440-home.png` | ![](compare/live-desktop-1440-home.jpg) |
+| 對局中 | `live/desktop-1440-game.png` | ![](compare/live-desktop-1440-game.jpg) |
+| 結算 | `live/desktop-1440-result.png` | ![](compare/live-desktop-1440-result.jpg) |
+
+- 截圖指令：`LIVE_SHOTS_DIR=docs/pixel-match/live LIVE_ACCOUNTS_FILE=<帳號檔> LIVE_LOBBY_ORIGIN=https://game.yanchen.app npx playwright test --config playwright.live.config.ts pixel-match`
+- 正式站版面與本機截圖一致，差異表同第 2 節。
+- 手機 390×844 三張目標稿尚未提供，未比對。

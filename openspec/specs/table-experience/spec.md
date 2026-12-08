@@ -69,6 +69,11 @@
 - **WHEN** 本局計分或遊戲結束
 - **THEN** 結果以浮層顯示，內容在浮層內捲動，焦點移入浮層且背景不可操作
 
+#### Scenario: 桌機寬版
+
+- **WHEN** 視窗寬至少 1024、高至少 820（Tailwind `desk`，`tailwind.config.js:11`）
+- **THEN** 牌桌最寬 1000px 置中（`src/features/game/TablePanel.tsx:17`），對手列最寬 1160px 置中（`src/features/game/PlayersPanel.tsx:30`），計分浮層內容最寬 800px（`src/features/game/GameView.tsx:137`）
+
 ## Evidence and limits
 
 「已驗」表示 2026-12-06 在本分支（基於 `436833f`）執行通過；條件編號對應 `docs/spec/01-flow.md`。
@@ -117,3 +122,4 @@
 | 桌遊版面 | S10-3 | `tests/e2e/layout.spec.ts` | `[S10-3] 對手手牌以牌背疊放，張數等於手牌張數` | 已驗 |
 | 桌遊版面 | S10-4 | `tests/e2e/layout.spec.ts` | `[S10-4] 對手抽兩張後到選定前，他的座位持續顯示兩張蓋牌與「挑選中」，選定後消失` | 已驗 |
 | 桌遊版面 | S10-5 | `tests/e2e/layout.spec.ts` | `[S10-5] 本局計分以浮層顯示，內容在浮層內捲動，頁面不捲動`、`[S10-5] 遊戲結束以浮層顯示，頁面不捲動` | 已驗 |
+| 桌遊版面 | 桌機寬版 | `tests/manual/pixel-match.spec.ts` | `pixel-match 桌機三畫面` | 2026-12-09 於 1440×900 截圖、與目標稿並排比對（`docs/pixel-match/README.md` 差異表）；無自動斷言 |
