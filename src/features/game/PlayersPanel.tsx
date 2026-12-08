@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { GameState, PlayerState } from '../../engine'
 import { isAiUid } from '../../rooms/aiSeats'
 import type { Room } from '../../rooms/types'
@@ -27,7 +27,7 @@ export function PlayersPanel({ room, game, uid, isOffline, busy, onKick }: Playe
   const canKick = room.hostId === uid && room.status === 'playing'
   const opponents = opponentsOf(game, uid)
   return (
-    <ul data-testid="opponents" className="grid shrink-0 gap-2" style={{ gridTemplateColumns: `repeat(${opponents.length}, minmax(0, 1fr))` }}>
+    <ul data-testid="opponents" className="grid shrink-0 gap-2 desk:mx-auto desk:w-full desk:max-w-[72.5rem] desk:gap-4" style={{ gridTemplateColumns: `repeat(${opponents.length}, minmax(0, 1fr))` }}>
       {opponents.map(({ player: p, seat }) => (
         <OpponentSeat
           key={p.id}
@@ -78,14 +78,14 @@ function OpponentSeat({ player, info, picking, kickable, busy, onKick }: Opponen
     <li
       data-testid="player"
       data-current={info.isCurrent}
-      className={`relative min-w-0 space-y-1 rounded-xl bg-surface/90 p-2 shadow-sm ${info.isCurrent ? 'ring-2 ring-amber-400' : 'ring-1 ring-line'}`}
+      className={`relative min-w-0 space-y-1 rounded-xl bg-surface/90 p-2 shadow-sm desk:space-y-2 desk:rounded-2xl desk:px-4 desk:py-3 ${info.isCurrent ? 'ring-2 ring-amber-400' : 'ring-1 ring-line'}`}
     >
       <SeatTitle player={player} info={info} />
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-        <div className="flex items-center gap-1.5 text-xs text-ink-muted">
-          <div data-testid="hand-backs" data-anim-zone={`seat-${player.id}`} className="flex h-10 min-w-7">
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-1 desk:gap-x-6">
+        <div className="flex items-center gap-1.5 text-xs text-ink-muted desk:flex-col desk:gap-1 desk:text-base">
+          <div data-testid="hand-backs" data-anim-zone={`seat-${player.id}`} className="flex h-10 min-w-7 desk:h-[5.5rem] desk:min-w-[3.25rem]">
             {player.hand.map((c, i) => (
-              <div key={c.id} className={i === 0 ? '' : '-ml-6'}>
+              <div key={c.id} className={i === 0 ? '' : '-ml-6 desk:-ml-9'}>
                 <CardBack size="xs" />
               </div>
             ))}
@@ -94,7 +94,7 @@ function OpponentSeat({ player, info, picking, kickable, busy, onKick }: Opponen
             <span data-testid="player-hand-count">{player.hand.length}</span> 張
           </span>
         </div>
-        <SeatField player={player} className="w-full sm:w-auto sm:flex-1" />
+        <SeatField player={player} className="w-full sm:w-auto sm:flex-1 desk:self-stretch desk:border-l desk:border-line desk:pl-6" />
       </div>
       {picking && <Picking />}
       {kickable && (
@@ -133,22 +133,25 @@ function Picking() {
 export function SeatField({ player, className = '' }: { player: PlayerState; className?: string }) {
   if (player.field.length === 0)
     return (
-      <div data-testid="player-field" data-anim-zone={`field-${player.id}`} className={`flex h-14 min-w-0 items-center ${className}`}>
-        <span className="whitespace-nowrap text-xs text-ink-muted">場上沒有牌</span>
+      <div data-testid="player-field" data-anim-zone={`field-${player.id}`} className={`flex h-14 min-w-0 items-center desk:h-24 ${className}`}>
+        <span className="whitespace-nowrap text-xs text-ink-muted desk:text-base">場上沒有牌</span>
       </div>
     )
   return (
-    <Fan testId="player-field" zone={`field-${player.id}`} basis="basis-10" className={`h-14 items-center ${className}`}>
-      {player.field.map((c) => <CardView key={c.id} card={c} size="sm" />)}
-    </Fan>
+    <div className={`flex min-w-0 items-start gap-3 ${className}`}>
+      <span aria-hidden className="hidden whitespace-nowrap pt-1 text-base text-ink-muted desk:block">場上：</span>
+      <Fan testId="player-field" zone={`field-${player.id}`} basis="basis-10 desk:basis-16" className="h-14 min-w-0 flex-1 items-center desk:h-24">
+        {player.field.map((c) => <CardView key={c.id} card={c} size="sm" />)}
+      </Fan>
+    </div>
   )
 }
 
-export function SeatTitle({ player, info }: { player: PlayerState; info: SeatInfo }) {
+export function SeatTitle({ player, info, extra }: { player: PlayerState; info: SeatInfo; extra?: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[10px] font-semibold text-heading">{info.seat + 1}</span>
-      <span data-testid="player-name" className="min-w-0 truncate text-sm font-medium text-ink">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 desk:gap-x-2.5">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[10px] font-semibold text-heading desk:h-8 desk:w-8 desk:text-base">{info.seat + 1}</span>
+      <span data-testid="player-name" className="min-w-0 truncate text-sm font-medium text-ink desk:text-xl desk:font-semibold">
         {player.name}
       </span>
       {info.isHost && <Badge className="bg-amber-100 text-amber-800">房主</Badge>}
@@ -169,8 +172,9 @@ export function SeatTitle({ player, info }: { player: PlayerState; info: SeatInf
           離線
         </Badge>
       )}
-      <span className="ml-auto whitespace-nowrap text-xs text-ink-muted">
-        總分 <span data-testid="player-score" className="font-bold text-heading">{player.score}</span>
+      {extra}
+      <span className="ml-auto whitespace-nowrap text-xs text-ink-muted desk:text-base">
+        總分 <span data-testid="player-score" className="font-bold text-heading desk:text-xl">{player.score}</span>
       </span>
     </div>
   )
@@ -178,7 +182,7 @@ export function SeatTitle({ player, info }: { player: PlayerState; info: SeatInf
 
 function Badge({ children, className, testId }: { children: string; className: string; testId?: string }) {
   return (
-    <span data-testid={testId} className={`whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-medium ${className}`}>
+    <span data-testid={testId} className={`whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-medium desk:px-2.5 desk:py-0.5 desk:text-sm ${className}`}>
       {children}
     </span>
   )

@@ -11,19 +11,21 @@ interface CardViewProps {
   testId?: string
 }
 
-export type CardSize = 'lg' | 'md' | 'sm' | 'xs'
+export type CardSize = 'lg' | 'hand' | 'md' | 'sm' | 'xs'
 
 const SIZES = {
-  lg: 'h-24 w-16 text-xs tall:h-36 tall:w-24 tall:text-sm short:h-[4.5rem] short:w-12 short:text-[10px]',
+  lg: 'h-24 w-16 text-xs tall:h-36 tall:w-24 tall:text-sm short:h-[4.5rem] short:w-12 short:text-[10px] desk:h-48 desk:w-[8.5rem] desk:rounded-xl desk:p-2 desk:text-2xl',
+  hand: 'h-24 w-16 text-xs short:h-[4.5rem] short:w-12 short:text-[10px] desk:h-40 desk:w-28 desk:rounded-xl desk:p-2 desk:text-xl',
   md: 'h-24 w-16 text-xs short:h-[4.5rem] short:w-12 short:text-[10px]',
-  sm: 'h-14 w-10 text-[10px]',
-  xs: 'h-10 w-7 text-[8px]',
+  sm: 'h-14 w-10 text-[10px] desk:h-24 desk:w-16 desk:text-sm',
+  xs: 'h-10 w-7 text-[8px] desk:h-[5.5rem] desk:w-[3.25rem]',
 }
 
 const ART_SIZES = {
-  lg: 'h-9 w-9 tall:h-14 tall:w-14 short:h-7 short:w-7',
+  lg: 'h-9 w-9 tall:h-14 tall:w-14 short:h-7 short:w-7 desk:h-20 desk:w-20',
+  hand: 'h-9 w-9 short:h-7 short:w-7 desk:h-16 desk:w-16',
   md: 'h-9 w-9 short:h-7 short:w-7',
-  sm: 'h-6 w-6',
+  sm: 'h-6 w-6 desk:h-9 desk:w-9',
   xs: 'h-4 w-4',
 }
 

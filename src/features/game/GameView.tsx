@@ -55,12 +55,12 @@ export function GameView({ room, game: latest, uid, isOffline, run, onLeave }: G
   return (
     <section data-testid="game-view" className="flex h-full min-h-0 flex-col gap-2">
       <div className="contents" inert={showResult}>
-        <header className="relative flex shrink-0 flex-col rounded-2xl bg-surface px-3 py-2 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:pr-56">
+        <header className="relative flex shrink-0 flex-col rounded-2xl bg-surface px-3 py-2 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:pr-56 desk:min-h-[4.25rem] desk:gap-x-6 desk:px-5 desk:pr-[17rem]">
           <div className="flex flex-wrap items-baseline gap-x-3 pr-56 sm:pr-0">
-            <h2 data-testid="game-status" className="text-base font-bold text-heading sm:text-lg">
+            <h2 data-testid="game-status" className="text-base font-bold text-heading sm:text-lg desk:text-[28px]">
               {room.status === 'finished' ? '遊戲已結束' : '遊戲進行中'}
             </h2>
-            <span className="text-xs text-ink-muted">
+            <span className="text-xs text-ink-muted desk:text-base">
               <span className="whitespace-nowrap">{`房號 ${room.code}`}</span>
               {' · '}
               <span className="whitespace-nowrap">{`第 ${game.round} 局`}</span>
@@ -69,7 +69,7 @@ export function GameView({ room, game: latest, uid, isOffline, run, onLeave }: G
             </span>
           </div>
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <p data-testid="turn-text" className="min-w-0 flex-1 text-sm font-medium text-heading">
+            <p data-testid="turn-text" className="min-w-0 flex-1 text-sm font-medium text-heading desk:text-lg desk:font-bold">
               {turnText(game, uid)}
             </p>
             <GameLog game={game} />
@@ -134,7 +134,7 @@ function ResultOverlay({ label, children }: { label: string; children: ReactNode
       data-testid="result-overlay"
       className="fixed inset-0 z-[5] overflow-y-auto bg-black/40 px-3 pb-3 pt-[4.5rem] outline-none"
     >
-      <div className="mx-auto max-w-2xl space-y-3">{children}</div>
+      <div className="mx-auto max-w-2xl space-y-3 desk:max-w-[50rem] desk:space-y-5">{children}</div>
     </div>
   )
 }
@@ -143,7 +143,7 @@ function GameLog({ game }: { game: GameState }) {
   const entries = game.log.map((e, index) => ({ ...e, index })).filter((e) => e.round === game.round).slice(-LOG_LIMIT)
   return (
     <details aria-label="本局紀錄" className="group shrink-0">
-      <summary className="cursor-pointer list-none rounded-lg px-2 py-0.5 text-xs font-semibold text-heading ring-1 ring-inset ring-accent/60 hover:bg-accent/10">
+      <summary className="cursor-pointer list-none rounded-lg px-2 py-0.5 text-xs font-semibold text-heading desk:rounded-xl desk:px-5 desk:py-2 desk:text-base ring-1 ring-inset ring-accent/60 hover:bg-accent/10">
         紀錄
       </summary>
       <ol

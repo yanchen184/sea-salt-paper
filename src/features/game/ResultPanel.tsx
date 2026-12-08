@@ -39,9 +39,9 @@ export function ResultPanel({ game, uid, isHost, hostName, busy, onNextRound }: 
   const legal = getLegalActions(game, uid)
   return (
     <section data-testid="round-result" className="space-y-3 rounded-2xl bg-notice p-4 shadow-sm ring-1 ring-line">
-      <h3 className="text-lg font-bold text-notice-ink">{`第 ${game.round} 局 · 攤牌`}</h3>
+      <h3 className="text-lg font-bold text-notice-ink desk:flex desk:items-center desk:gap-4 desk:text-[30px] desk:before:h-px desk:before:flex-1 desk:before:bg-notice-ink/40 desk:before:content-[''] desk:after:h-px desk:after:flex-1 desk:after:bg-notice-ink/40 desk:after:content-['']">{`第 ${game.round} 局 · 攤牌`}</h3>
       {result && (
-        <p data-testid="round-reason" className="text-sm text-notice-ink">
+        <p data-testid="round-reason" className="text-sm text-notice-ink desk:text-center desk:text-lg">
           {roundTitle(game, result)}
         </p>
       )}
@@ -50,8 +50,8 @@ export function ResultPanel({ game, uid, isHost, hostName, busy, onNextRound }: 
           const score = result?.scores.find((s) => s.playerId === p.id)
           return (
             <li key={p.id} data-testid="reveal" className="space-y-1 rounded-xl bg-surface p-3">
-              <div className="flex flex-wrap items-baseline gap-x-3 text-sm">
-                <span data-testid="reveal-name" className="font-semibold text-ink">
+              <div className="flex flex-wrap items-baseline gap-x-3 text-sm desk:gap-x-5 desk:text-lg">
+                <span data-testid="reveal-name" className="font-semibold text-ink desk:min-w-[6rem] desk:text-2xl">
                   {p.name}
                 </span>
                 {score && (
@@ -99,17 +99,17 @@ export function GameOverPanel({ game, isHost, hostName, busy, onRestart, onLeave
   const winner = game.players.find((p) => p.id === game.winnerId)
   const ranking = [...game.players].sort((a, b) => b.score - a.score)
   return (
-    <section data-testid="game-over" className="space-y-3 rounded-2xl bg-surface p-5 text-center shadow-sm ring-2 ring-amber-300">
-      <p className="text-3xl" aria-hidden>
+    <section data-testid="game-over" className="space-y-3 rounded-2xl bg-surface p-5 text-center shadow-sm ring-2 ring-amber-300 desk:space-y-4 desk:p-8">
+      <p className="text-3xl desk:text-5xl" aria-hidden>
         🏆
       </p>
-      <h3 data-testid="winner" className="text-xl font-bold text-heading">
+      <h3 data-testid="winner" className="text-xl font-bold text-heading desk:text-[56px] desk:leading-tight">
         {winner ? `${winner.name} 獲勝` : '遊戲結束'}
       </h3>
-      {game.winReason && <p className="text-sm text-ink-muted">{WIN_REASONS[game.winReason]}</p>}
-      <ol className="mx-auto max-w-xs space-y-1 text-left">
+      {game.winReason && <p className="text-sm text-ink-muted desk:text-xl">{WIN_REASONS[game.winReason]}</p>}
+      <ol className="mx-auto max-w-xs space-y-1 text-left desk:max-w-[28rem] desk:space-y-2">
         {ranking.map((p, i) => (
-          <li key={p.id} data-testid="final-score" className="flex justify-between rounded-lg bg-accent/10 px-3 py-1 text-sm">
+          <li key={p.id} data-testid="final-score" className={`flex justify-between rounded-lg px-3 py-1 text-sm desk:min-h-10 desk:items-center desk:px-5 desk:text-[22px] ${i === 0 ? 'bg-amber-200 text-amber-950 desk:font-bold' : 'bg-accent/10'}`}>
             <span>{`${i + 1}. ${p.name}`}</span>
             <span className="font-bold">{p.score} 分</span>
           </li>
@@ -121,7 +121,7 @@ export function GameOverPanel({ game, isHost, hostName, busy, onRestart, onLeave
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3 desk:mx-auto desk:max-w-[25rem] desk:flex-nowrap">
         {isHost ? (
           <ActionButton testId="play-again" hint={replayHint(game)} busy={busy} onClick={onRestart}>
             再玩一場

@@ -35,21 +35,31 @@ export function MyPanel({ game, uid, info, legal, selected, busy, onToggle: togg
   const handSelectable = legal.isMyTurn && game.phase === 'actions'
 
   return (
-    <section aria-label="你的區域" className="shrink-0 space-y-1 rounded-2xl bg-surface p-2 shadow-sm sm:p-3">
-      <div data-testid="player" data-current={info.isCurrent} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <SeatTitle player={me} info={info} />
-          <p className="text-xs text-ink-muted">
-            手牌 <span data-testid="hand-count">{me.hand.length}</span> 張 · 目前卡牌分{' '}
-            <span data-testid="my-points" className="font-bold text-heading">{myCardPoints(game, uid)}</span>
-            <span data-testid="hand-ids" className="sr-only">
-              {me.hand.map((c) => c.id).join(',')}
-            </span>
-          </p>
+    <section aria-label="你的區域" className="shrink-0 space-y-1 rounded-2xl bg-surface p-2 shadow-sm sm:p-3 desk:grid desk:grid-cols-[auto_minmax(0,1fr)] desk:gap-x-8 desk:gap-y-3 desk:space-y-0 desk:px-6 desk:py-4">
+      <div data-testid="player" data-current={info.isCurrent} className="flex flex-wrap items-center gap-x-4 gap-y-1 desk:contents">
+        <div className="min-w-0 flex-1 desk:col-span-2">
+          <SeatTitle
+            player={me}
+            info={info}
+            extra={
+              <span className="order-last basis-full text-xs text-ink-muted desk:order-none desk:basis-auto desk:pl-2 desk:text-base">
+                手牌 <span data-testid="hand-count">{me.hand.length}</span> 張 · 目前卡牌分{' '}
+                <span data-testid="my-points" className="font-bold text-heading">{myCardPoints(game, uid)}</span>
+                <span data-testid="hand-ids" className="sr-only">
+                  {me.hand.map((c) => c.id).join(',')}
+                </span>
+              </span>
+            }
+          />
         </div>
-        <SeatField player={me} className="w-full sm:w-auto sm:max-w-[50%]" />
+        <SeatField player={me} className="w-full sm:w-auto sm:max-w-[50%] desk:col-start-1 desk:row-start-2 desk:w-auto desk:max-w-none desk:self-center" />
       </div>
-      <Fan testId="my-hand" zone="hand" basis="basis-16 short:basis-12" className="min-h-[6.5rem] justify-center pt-2 short:min-h-[5rem]">
+      <Fan
+        testId="my-hand"
+        zone="hand"
+        basis="basis-16 short:basis-12 desk:basis-28"
+        className="min-h-[6.5rem] justify-center pt-2 short:min-h-[5rem] desk:col-start-2 desk:row-start-2 desk:min-h-[10.5rem] desk:justify-start desk:gap-3"
+      >
         {me.hand.length === 0
           ? [<span key="empty" className="self-center whitespace-nowrap text-sm text-ink-muted">手上沒有牌</span>]
           : me.hand.map((c) => (
@@ -57,6 +67,7 @@ export function MyPanel({ game, uid, info, legal, selected, busy, onToggle: togg
                 key={c.id}
                 card={c}
                 testId="hand-card"
+                size="hand"
                 selected={selected.includes(c.id)}
                 disabled={!handSelectable || busy}
                 onClick={() => toggle(c.id, 2)}
@@ -91,7 +102,7 @@ function DrawnChoice({ game, legal, keepId, busy, onPick, onAction }: DrawnChoic
     return { enabled: true, reason: null }
   }
   return (
-    <div data-testid="drawn-choice" data-anim-zone="drawn" className="space-y-1 rounded-xl bg-notice p-2">
+    <div data-testid="drawn-choice" data-anim-zone="drawn" className="space-y-1 rounded-xl bg-notice p-2 desk:col-span-2">
       <p className="text-xs font-medium text-notice-ink sm:text-sm">從牌庫抽到這兩張：點選要留下的牌，另一張放到棄牌堆</p>
       <div className="flex flex-wrap items-end gap-2 pt-1">
         {game.pendingDraw.map((c) => (
@@ -118,9 +129,9 @@ function CrabPick({ game, legal, busy, onAction }: { game: GameState; legal: Leg
   if (pile === null) return null
   const name = game.players[game.current]?.name ?? ''
   if (!legal.crabPick)
-    return <p className="rounded-xl bg-notice p-2 text-sm text-notice-ink">{`${name} 正在從${PILE_NAMES[pile]}挑一張牌`}</p>
+    return <p className="rounded-xl bg-notice p-2 text-sm text-notice-ink desk:col-span-2">{`${name} 正在從${PILE_NAMES[pile]}挑一張牌`}</p>
   return (
-    <div data-testid="crab-pick" className="space-y-1 rounded-xl bg-notice p-2">
+    <div data-testid="crab-pick" className="space-y-1 rounded-xl bg-notice p-2 desk:col-span-2">
       <p className="text-xs font-medium text-notice-ink sm:text-sm">{`螃蟹效果：從${PILE_NAMES[pile]}挑一張入手（其他人看不到）`}</p>
       <Fan basis="basis-16 short:basis-12" className="pt-1">
         {game.discards[pile].cards.map((c) => (
@@ -151,14 +162,15 @@ function ActionBar({ game, uid, legal, selected, busy, onAction }: ActionBarProp
   const repeats = repeatedReasons([drawHint, ...takeHints, duoHint, declHint, declHint, endHint])
   const [drawRep, take0Rep, take1Rep, duoRep, stopRep, lastRep, endRep] = repeats
   const takeReps = [take0Rep, take1Rep]
+  const deskReason = quiet ? null : [drawHint, ...takeHints, duoHint, declHint, endHint].find((h) => h.reason)?.reason ?? null
   return (
-    <div className="space-y-1 border-t border-line pt-2">
+    <div className="space-y-1 border-t border-line pt-2 desk:col-span-2 desk:space-y-2 desk:pt-3">
       {quiet && (
-        <p data-testid="wait-hint" className="text-sm text-ink-muted">
+        <p data-testid="wait-hint" className="text-sm text-ink-muted desk:text-center desk:text-base">
           {drawHint.reason}
         </p>
       )}
-      <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
+      <div className="flex flex-wrap items-start gap-x-2 gap-y-1 desk:flex-nowrap desk:gap-x-3">
         <ActionButton testId="action-draw" hideReason={quiet} repeatReason={drawRep} hint={drawHint} busy={busy} onClick={() => onAction({ type: 'DRAW_DECK' })}>
           抽牌庫
         </ActionButton>
@@ -195,6 +207,11 @@ function ActionBar({ game, uid, legal, selected, busy, onAction }: ActionBarProp
           結束回合
         </ActionButton>
       </div>
+      {deskReason && (
+        <p aria-hidden className="hidden text-center text-sm text-ink-muted desk:block">
+          {deskReason}
+        </p>
+      )}
     </div>
   )
 }
