@@ -1,6 +1,7 @@
-name: Deploy to salt.yanchen.app
+name: Test and deploy to salt.yanchen.app
 
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -9,11 +10,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-salt
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SITE_URL: https://salt.yanchen.app
 
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,20 +28,47 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: test-results/
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cloudflare-salt
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
         env:
           BASE_PATH: /
           VITE_COMMIT_SHA: ${{ github.sha }}
-          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
       - uses: cloudflare/wrangler-action@v3
-        id: deploy
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=salt --branch=main
-      - name: 驗證部署的 commit
+          wranglerVersion: 4.169.1
+          command: deploy
+      - name: 驗證線上首頁是這次的 commit、對局伺服器有回應
         run: |
-          html=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "${{ steps.deploy.outputs.deployment-url }}/")
-          echo "$html" | grep -q "<meta name=\"commit\" content=\"${{ github.sha }}\""
+          for i in $(seq 1 24); do
+            ws=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/api/ws")
+            if curl -sS "$SITE_URL/?t=$i" | grep -q "<meta name=\"commit\" content=\"${{ github.sha }}\"" && [ "$ws" = "426" ]; then
+              echo "首頁 commit=${{ github.sha }}，/api/ws 非 WebSocket 請求回 $ws"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "首頁不是 ${{ github.sha }} 或 /api/ws 回 $ws"
+          exit 1

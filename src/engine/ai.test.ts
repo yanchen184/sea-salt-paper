@@ -115,6 +115,14 @@ describe('G11 AI 決策', () => {
     expect(chooseAiAction(picking, 'a')).toEqual({ type: 'PICK_CRAB', cardId: 'octopus-2' })
   })
 
+  it('[G11-5] 偷牌對象手牌數平手時偷總分最高者，再平手偷自己下一位起最近的人（不偏向小號座位）', () => {
+    const hands = [['boat-1'], ['boat-2'], ['shark-1', 'swimmer-1'], ['fish-1']]
+    const byScore = setup({ players: 4, current: 2, hands, scores: [3, 9, 0, 5] })
+    expect(chooseAiAction(byScore, 'c')).toMatchObject({ steal: { targetId: 'b' } })
+    const bySeat = setup({ players: 4, current: 2, hands, scores: [4, 4, 0, 4] })
+    expect(chooseAiAction(bySeat, 'c')).toMatchObject({ steal: { targetId: 'd' } })
+  })
+
   it('[G11-5][G11-3] crab 選堆時看不到頂牌以下的牌：較小的堆藏著美人魚，選擇也不變', () => {
     const hands = [['crab-1', 'crab-2']]
     const plain = setup({ hands, discards: [['shell-1', 'boat-1'], ['penguin-1', 'octopus-2', 'fish-1']] })
@@ -124,11 +132,18 @@ describe('G11 AI 決策', () => {
     expect(chooseAiAction(hidden, 'a')).toEqual(expected)
   })
 
-  it('[G11-6] 卡牌分 ≥ 7 時宣告 STOP，不到 7 分結束回合', () => {
-    const rich = setup({ hands: [['octopus-1', 'octopus-2', 'octopus-3', 'octopus-4']] })
-    expect(chooseAiAction(rich, 'a')).toEqual({ type: 'DECLARE', kind: 'stop' })
+  it('[G11-6] 卡牌分 ≥ 7 才宣告；不到 7 分結束回合', () => {
     const poor = setup({ hands: [['octopus-1', 'octopus-2']] })
     expect(chooseAiAction(poor, 'a')).toEqual({ type: 'END_TURN' })
+  })
+
+  it('[G11-6] 自己卡牌分 ≥ 每位對手「場上卡牌分 + 手牌張數」時宣告 LAST CHANCE，否則宣告 STOP', () => {
+    const mine = ['octopus-1', 'octopus-2', 'octopus-3', 'octopus-4']
+    const ahead = setup({ hands: [mine, ['penguin-1', 'fish-1', 'shell-1']], fields: [[], ['boat-1', 'boat-2']] })
+    expect(chooseAiAction(ahead, 'a')).toEqual({ type: 'DECLARE', kind: 'lastChance' })
+    const many = ['penguin-1', 'penguin-2', 'penguin-3', 'fish-1', 'fish-2', 'fish-3', 'shell-1', 'shell-2', 'shell-3']
+    const behind = setup({ hands: [mine, many], fields: [[], ['boat-1', 'boat-2']] })
+    expect(chooseAiAction(behind, 'a')).toEqual({ type: 'DECLARE', kind: 'stop' })
   })
 
   it('[G11-7] 對 200 個 seed，AI 對上隨機合法動作的對手勝率 ≥ 70%', () => {

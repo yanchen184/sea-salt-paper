@@ -1,27 +1,24 @@
-import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, Timestamp, updateDoc } from 'firebase/firestore'
+/**
+ * 測試伺服器（tests/server/ui-worker.ts）的管理端點：讀房間原始資料、佈置牌面、標記離線。
+ */
 import type { GameState } from '../../src/engine'
 import { setup, type SetupOptions } from '../../src/engine/test-helpers'
-import { EMULATOR_PROJECT_ID, FIRESTORE_EMULATOR } from '../../src/firebase/emulator'
-import type { Room } from '../../src/firebase/types'
+import type { Room } from '../../src/rooms/types'
 
-let env: RulesTestEnvironment | undefined
+import { GAME_SERVER } from './ports'
 
-async function testEnv(): Promise<RulesTestEnvironment> {
-  env ??= await initializeTestEnvironment({
-    projectId: EMULATOR_PROJECT_ID,
-    firestore: { host: FIRESTORE_EMULATOR.host, port: FIRESTORE_EMULATOR.port },
+async function admin<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${GAME_SERVER}/__test/${path}`, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
   })
-  return env
+  if (!res.ok) throw new Error(`${method} ${path} → ${res.status} ${await res.text()}`)
+  return (await res.json()) as T
 }
 
-export async function readRoom(code: string): Promise<Room> {
-  let room: Room | undefined
-  await (await testEnv()).withSecurityRulesDisabled(async (ctx) => {
-    room = (await getDoc(doc(ctx.firestore(), 'rooms', code))).data() as Room | undefined
-  })
-  if (!room) throw new Error(`房間 ${code} 不存在`)
-  return room
+export function readRoom(code: string): Promise<Room> {
+  return admin<Room>('GET', `room?code=${code}`)
 }
 
 /** 依 setup() 佈置牌面，座位換成房間裡真正的玩家 */
@@ -34,13 +31,12 @@ export async function placeGame(code: string, opts: SetupOptions & { round?: num
     targetScore: opts.targetScore ?? base.targetScore,
     players: base.players.map((p, i) => ({ ...p, id: room.players[i]?.uid ?? p.id, name: room.players[i]?.name ?? p.name })),
   }
-  await (await testEnv()).withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'rooms', code), { game }))
+  await admin('PUT', 'room', { ...room, game, version: room.version + 1 })
   return game
 }
 
 export async function markOffline(code: string, uid: string): Promise<void> {
-  const lastSeen = Timestamp.fromMillis(Date.now() - 10 * 60 * 1000)
-  await (await testEnv()).withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'rooms', code, 'presence', uid), { lastSeen }))
+  await admin('POST', `offline?code=${code}&uid=${encodeURIComponent(uid)}`)
 }
 
 export async function currentPlayerName(code: string): Promise<string> {

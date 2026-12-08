@@ -39,7 +39,11 @@ function fly(from: Zone, to: Zone, card: Card | null, flip = false): Flight {
   return { from, to, card, flip }
 }
 
-export function planAnimation(event: GameEvent, before: GameState, viewerId: string): Stage[] {
+/**
+ * after 是目前收到的最新狀態：伺服器只在打螃蟹對的人挑牌時對他揭露整堆棄牌，
+ * 動作前的狀態裡頂牌以外都是遮蔽牌。
+ */
+export function planAnimation(event: GameEvent, before: GameState, viewerId: string, after: GameState = before): Stage[] {
   const name = (id: string) => before.players.find((p) => p.id === id)?.name ?? ''
   const actor = holder(event.playerId, viewerId)
   const mine = event.playerId === viewerId
@@ -48,7 +52,7 @@ export function planAnimation(event: GameEvent, before: GameState, viewerId: str
     case 'playDuo': {
       // 對手的手牌是牌背，自己的手牌本來就是正面
       const duo = stage({ flights: event.cards.map((c) => fly(actor, `field-${event.playerId}`, c, !mine)) })
-      return [duo, ...duoEffect(event, before, actor, viewerId, name)]
+      return [duo, ...duoEffect(event, before, after, actor, viewerId, name)]
     }
     case 'drawDeck':
       return [stage({ flights: event.cards.map((c) => (mine ? fly('deck', actor, c, true) : fly('deck', actor, null))) })]
@@ -67,6 +71,7 @@ export function planAnimation(event: GameEvent, before: GameState, viewerId: str
 function duoEffect(
   event: Extract<GameEvent, { type: 'playDuo' }>,
   before: GameState,
+  after: GameState,
   actor: Zone,
   viewerId: string,
   name: (id: string) => string,
@@ -76,10 +81,12 @@ function duoEffect(
       return event.fishDrew ? [stage({ flights: [fly('deck', actor, null)] })] : []
     case 'steal':
       return event.stealFrom ? [stage({ flights: [fly(holder(event.stealFrom, viewerId), actor, null)] })] : []
-    case 'crab':
-      return event.crabPile === null
-        ? []
-        : [stage({ spread: { zone: `pile-${event.crabPile}`, cards: before.discards[event.crabPile].cards } })]
+    case 'crab': {
+      const pile = event.crabPile
+      if (pile === null) return []
+      const revealed = event.playerId === viewerId && after.phase === 'crabPick' && after.crabPile === pile
+      return [stage({ spread: { zone: `pile-${pile}`, cards: (revealed ? after : before).discards[pile].cards } })]
+    }
     case 'boat':
       return [stage({ banner: `${name(event.playerId)} 獲得額外回合` })]
   }

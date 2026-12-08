@@ -1,5 +1,5 @@
-import { isAiUid } from '../../firebase/aiSeats'
-import type { Room } from '../../firebase/types'
+import { isAiUid } from '../../rooms/aiSeats'
+import type { Room } from '../../rooms/types'
 
 interface PlayerListProps {
   room: Room

@@ -1,0 +1,16 @@
+# e2e 用的本機對局伺服器（wrangler dev），含 /__test/* 管理端點；不部署。
+name = "sea-salt-paper-ui-test"
+main = "ui-worker.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+LOBBY_ORIGIN = "http://localhost:18799"
+ALLOWED_ORIGINS = "http://localhost:15174"
+
+[[durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]

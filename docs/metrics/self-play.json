@@ -1,0 +1,83 @@
+{
+  "games": 400,
+  "strongVsWeakWinRate": 0.983,
+  "seat0WinRate2p": 0.545,
+  "seatWinRates3p": [
+    0.36,
+    0.32,
+    0.32
+  ],
+  "seatWinRates4p": [
+    0.26,
+    0.235,
+    0.238,
+    0.268
+  ],
+  "roundsPerGame": {
+    "2p": {
+      "min": 4,
+      "p10": 5,
+      "median": 6,
+      "p90": 7,
+      "max": 7,
+      "mean": 5.83
+    },
+    "3p": {
+      "min": 3,
+      "p10": 5,
+      "median": 6,
+      "p90": 7,
+      "max": 7,
+      "mean": 5.77
+    },
+    "4p": {
+      "min": 2,
+      "p10": 4,
+      "median": 5,
+      "p90": 6,
+      "max": 8,
+      "mean": 5.26
+    }
+  },
+  "turnsPerRound": {
+    "2p": {
+      "min": 6,
+      "p10": 12,
+      "median": 15,
+      "p90": 18,
+      "max": 23,
+      "mean": 14.77
+    },
+    "3p": {
+      "min": 9,
+      "p10": 16,
+      "median": 21,
+      "p90": 25,
+      "max": 34,
+      "mean": 20.76
+    },
+    "4p": {
+      "min": 12,
+      "p10": 21,
+      "median": 27,
+      "p90": 32,
+      "max": 40,
+      "mean": 26.65
+    }
+  },
+  "voidRoundRate": 0,
+  "duoEffects": {
+    "crab": 8431,
+    "boat": 7442,
+    "fish": 6231,
+    "steal": 7616
+  },
+  "duoEffectEntropy": 0.996,
+  "declares": {
+    "stop": 126,
+    "lastChance": 6616
+  },
+  "winReasons": {
+    "score": 1200
+  }
+}

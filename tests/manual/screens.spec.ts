@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import type { Browser, Page } from '@playwright/test'
 import { exportBoard, resolveCommit } from '../../scripts/flow-board/export'
 import { markOffline, placeGame, readRoom } from '../e2e/admin'
-import { expect, test, createRoom, joinRoom, openHome } from '../e2e/helpers'
+import { expect, test, createRoom, joinRoom, openHome, signInToLobby } from '../e2e/helpers'
 
 const OUT = 'docs/manual/img'
 const REPO = join(import.meta.dirname, '../..')
@@ -42,6 +42,7 @@ function hand(page: Page, id: string) {
 async function openWithClock(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext()).newPage()
   await page.clock.install()
+  await signInToLobby(page)
   await page.goto('./')
   await expect(page.getByTestId('nickname')).toBeVisible()
   return page

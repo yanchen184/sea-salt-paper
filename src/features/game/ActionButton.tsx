@@ -9,6 +9,8 @@ interface ActionButtonProps {
   tone?: 'primary' | 'secondary' | 'danger'
   /** 只保留 title，不顯示可見的原因文字 */
   hideReason?: boolean
+  /** 同一列已有相同原因時，原因只給螢幕閱讀器 */
+  repeatReason?: boolean
   children: ReactNode
 }
 
@@ -18,7 +20,7 @@ const TONES = {
   danger: 'bg-rose-600 text-white hover:bg-rose-700',
 }
 
-export function ActionButton({ hint, busy, onClick, testId, tone = 'primary', hideReason = false, children }: ActionButtonProps) {
+export function ActionButton({ hint, busy, onClick, testId, tone = 'primary', hideReason = false, repeatReason = false, children }: ActionButtonProps) {
   const reasonId = `${testId}-reason`
   const caption = hideReason ? null : hint.reason
   return (
@@ -30,12 +32,12 @@ export function ActionButton({ hint, busy, onClick, testId, tone = 'primary', hi
         title={hint.reason ?? undefined}
         aria-describedby={caption ? reasonId : undefined}
         onClick={onClick}
-        className={`rounded-lg px-3 py-1.5 text-xs font-semibold sm:text-sm shadow-sm transition disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted disabled:ring-0 ${TONES[tone]}`}
+        className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold sm:text-sm shadow-sm transition disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted disabled:ring-0 ${TONES[tone]}`}
       >
         {children}
       </button>
       {caption && (
-        <span id={reasonId} data-testid={reasonId} className="max-w-[10rem] text-[10px] leading-tight text-ink-muted">
+        <span id={reasonId} data-testid={reasonId} className={repeatReason ? 'sr-only' : 'max-w-[10rem] text-[10px] leading-tight text-ink-muted sm:max-w-[12rem] sm:text-xs sm:leading-snug'}>
           {caption}
         </span>
       )}

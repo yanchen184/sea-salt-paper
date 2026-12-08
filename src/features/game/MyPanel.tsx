@@ -143,15 +143,23 @@ interface ActionBarProps {
 function ActionBar({ game, uid, legal, selected, busy, onAction }: ActionBarProps) {
   if (game.status !== 'playing') return null
   const quiet = !legal.isMyTurn
+  const drawHint = drawDeckHint(game, legal)
+  const takeHints = PILES.map((pile) => takeDiscardHint(game, legal, pile))
+  const duoHint = playDuoHint(game, legal, selected)
+  const declHint = declareHint(game, uid, legal)
+  const endHint = endTurnHint(game, legal)
+  const repeats = repeatedReasons([drawHint, ...takeHints, duoHint, declHint, declHint, endHint])
+  const [drawRep, take0Rep, take1Rep, duoRep, stopRep, lastRep, endRep] = repeats
+  const takeReps = [take0Rep, take1Rep]
   return (
     <div className="space-y-1 border-t border-line pt-2">
       {quiet && (
         <p data-testid="wait-hint" className="text-sm text-ink-muted">
-          {drawDeckHint(game, legal).reason}
+          {drawHint.reason}
         </p>
       )}
       <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
-        <ActionButton testId="action-draw" hideReason={quiet} hint={drawDeckHint(game, legal)} busy={busy} onClick={() => onAction({ type: 'DRAW_DECK' })}>
+        <ActionButton testId="action-draw" hideReason={quiet} repeatReason={drawRep} hint={drawHint} busy={busy} onClick={() => onAction({ type: 'DRAW_DECK' })}>
           抽牌庫
         </ActionButton>
         {PILES.map((pile) => (
@@ -159,32 +167,41 @@ function ActionBar({ game, uid, legal, selected, busy, onAction }: ActionBarProp
             key={pile}
             testId={`action-take-${pile}`}
             tone="secondary"
-            hideReason={quiet} hint={takeDiscardHint(game, legal, pile)}
+            hideReason={quiet}
+            repeatReason={takeReps[pile]}
+            hint={takeHints[pile] ?? { enabled: false, reason: null }}
             busy={busy}
             onClick={() => onAction({ type: 'TAKE_DISCARD', pile })}
           >
             拿{PILE_NAMES[pile]}頂牌
           </ActionButton>
         ))}
-        <DuoButtons game={game} legal={legal} selected={selected} busy={busy} hideReason={quiet} onAction={onAction} />
-        <ActionButton testId="declare-stop" tone="danger" hideReason={quiet} hint={declareHint(game, uid, legal)} busy={busy} onClick={() => onAction({ type: 'DECLARE', kind: 'stop' })}>
+        <DuoButtons game={game} legal={legal} selected={selected} hint={duoHint} busy={busy} hideReason={quiet} repeatReason={duoRep ?? false} onAction={onAction} />
+        <ActionButton testId="declare-stop" tone="danger" hideReason={quiet} repeatReason={stopRep} hint={declHint} busy={busy} onClick={() => onAction({ type: 'DECLARE', kind: 'stop' })}>
           宣告 STOP
         </ActionButton>
         <ActionButton
           testId="declare-last-chance"
           tone="danger"
-          hideReason={quiet} hint={declareHint(game, uid, legal)}
+          hideReason={quiet}
+          repeatReason={lastRep}
+          hint={declHint}
           busy={busy}
           onClick={() => onAction({ type: 'DECLARE', kind: 'lastChance' })}
         >
           宣告 LAST CHANCE
         </ActionButton>
-        <ActionButton testId="end-turn" tone="secondary" hideReason={quiet} hint={endTurnHint(game, legal)} busy={busy} onClick={() => onAction({ type: 'END_TURN' })}>
+        <ActionButton testId="end-turn" tone="secondary" hideReason={quiet} repeatReason={endRep} hint={endHint} busy={busy} onClick={() => onAction({ type: 'END_TURN' })}>
           結束回合
         </ActionButton>
       </div>
     </div>
   )
+}
+
+/** 依按鈕順序，標出原因文字已在前面出現過的那些 */
+function repeatedReasons(hints: Hint[]): boolean[] {
+  return hints.map((h, i) => h.reason !== null && hints.slice(0, i).some((prev) => prev.reason === h.reason))
 }
 
 function pairKind(cards: Card[]): 'crab' | 'steal' | 'other' {
@@ -198,17 +215,18 @@ interface DuoButtonsProps {
   game: GameState
   legal: LegalActions
   selected: string[]
+  hint: Hint
   busy: boolean
   hideReason: boolean
+  repeatReason: boolean
   onAction: (action: Action) => void
 }
 
-function DuoButtons({ game, legal, selected, busy, hideReason, onAction }: DuoButtonsProps) {
-  const hint = playDuoHint(game, legal, selected)
+function DuoButtons({ game, legal, selected, hint, busy, hideReason, repeatReason, onAction }: DuoButtonsProps) {
   const [a, b] = selected
   if (!hint.enabled || !a || !b)
     return (
-      <ActionButton testId="play-duo" hideReason={hideReason} hint={hint} busy={busy} onClick={() => undefined}>
+      <ActionButton testId="play-duo" hideReason={hideReason} repeatReason={repeatReason} hint={hint} busy={busy} onClick={() => undefined}>
         打出選取的一對
       </ActionButton>
     )

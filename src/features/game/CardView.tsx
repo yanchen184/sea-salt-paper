@@ -11,15 +11,17 @@ interface CardViewProps {
   testId?: string
 }
 
-export type CardSize = 'md' | 'sm' | 'xs'
+export type CardSize = 'lg' | 'md' | 'sm' | 'xs'
 
 const SIZES = {
+  lg: 'h-24 w-16 text-xs tall:h-36 tall:w-24 tall:text-sm short:h-[4.5rem] short:w-12 short:text-[10px]',
   md: 'h-24 w-16 text-xs short:h-[4.5rem] short:w-12 short:text-[10px]',
   sm: 'h-14 w-10 text-[10px]',
   xs: 'h-10 w-7 text-[8px]',
 }
 
 const ART_SIZES = {
+  lg: 'h-9 w-9 tall:h-14 tall:w-14 short:h-7 short:w-7',
   md: 'h-9 w-9 short:h-7 short:w-7',
   sm: 'h-6 w-6',
   xs: 'h-4 w-4',

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { GameState, PlayerState } from '../../engine'
-import { isAiUid } from '../../firebase/aiSeats'
-import type { Room } from '../../firebase/types'
+import { isAiUid } from '../../rooms/aiSeats'
+import type { Room } from '../../rooms/types'
 import { useAnimations } from '../../lib/motion'
 import { CardBack, CardView } from './CardView'
 import { Fan } from './Fan'
@@ -131,9 +131,15 @@ function Picking() {
 }
 
 export function SeatField({ player, className = '' }: { player: PlayerState; className?: string }) {
+  if (player.field.length === 0)
+    return (
+      <div data-testid="player-field" data-anim-zone={`field-${player.id}`} className={`flex h-14 min-w-0 items-center ${className}`}>
+        <span className="whitespace-nowrap text-xs text-ink-muted">場上沒有牌</span>
+      </div>
+    )
   return (
     <Fan testId="player-field" zone={`field-${player.id}`} basis="basis-10" className={`h-14 items-center ${className}`}>
-      {player.field.length === 0 ? [<span key="empty" className="whitespace-nowrap text-xs text-ink-muted">場上沒有牌</span>] : player.field.map((c) => <CardView key={c.id} card={c} size="sm" />)}
+      {player.field.map((c) => <CardView key={c.id} card={c} size="sm" />)}
     </Fan>
   )
 }

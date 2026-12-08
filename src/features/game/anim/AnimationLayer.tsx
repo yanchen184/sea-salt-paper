@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { GameEvent, GameState } from '../../../engine'
+import { isHiddenCard } from '../../../rooms/hidden'
 import { CardBack, CardView } from '../CardView'
 import { planAnimation, type Flight, type Spread, type Stage, type Zone } from './plan'
 
@@ -25,12 +26,15 @@ interface AnimationLayerProps {
   event: GameEvent
   /** 動作前的狀態 */
   before: GameState
+  /** 目前收到的最新狀態 */
+  after: GameState
   viewerId: string
   onDone: (seq: number) => void
 }
 
-export function AnimationLayer({ event, before, viewerId, onDone }: AnimationLayerProps) {
-  const stages = useMemo(() => planAnimation(event, before, viewerId), [event, before, viewerId])
+export function AnimationLayer({ event, before, after, viewerId, onDone }: AnimationLayerProps) {
+  // 只在事件開始播時規劃一次，播放途中收到新狀態不重排
+  const [stages] = useState(() => planAnimation(event, before, viewerId, after))
   const [index, setIndex] = useState(0)
   const stage = stages[index]
 
@@ -169,7 +173,7 @@ function SpreadView({ spread }: { spread: Spread }) {
     >
       {spread.cards.map((card) => (
         <div key={card.id} data-testid="anim-spread-card" data-card-id={card.id} className="shrink-0">
-          <CardView card={card} />
+          {isHiddenCard(card) ? <CardBack /> : <CardView card={card} />}
         </div>
       ))}
     </div>

@@ -6,6 +6,7 @@ export default {
   theme: {
     extend: {
       screens: {
+        tall: { raw: '(min-width: 640px) and (min-height: 800px)' },
         short: { raw: '(max-height: 700px)' },
       },
       colors: {

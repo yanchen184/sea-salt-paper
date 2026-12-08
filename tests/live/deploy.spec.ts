@@ -84,9 +84,10 @@ async function act(page: Page): Promise<boolean> {
   return clickIfEnabled(page, 'end-turn')
 }
 
-test('[S4-1] 線上版本就是 main 的最新 commit', async ({ page }) => {
+test('[S4-1] 線上版本就是 main 的最新 commit，對局伺服器有回應', async ({ page, request }) => {
   await page.goto('./')
   await expect(page.locator('meta[name="commit"]')).toHaveAttribute('content', expectedSha())
+  expect((await request.get('api/ws')).status()).toBe(426)
 })
 
 test('[S4-2] 兩個獨立瀏覽器 context 在線上網址完成一整局', async ({ browser }) => {

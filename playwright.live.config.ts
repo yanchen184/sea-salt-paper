@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const LIVE_URL = process.env.LIVE_URL ?? 'https://yanchen184.github.io/sea-salt-paper/'
+const LIVE_URL = process.env.LIVE_URL ?? 'https://salt.yanchen.app/'
 
 export default defineConfig({
   testDir: 'tests/live',
