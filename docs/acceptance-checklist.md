@@ -51,6 +51,27 @@
 
 桌機 1440 與手機 390 各走完一局：大廳登入 → 開局 → 結算 → 再來一局／回大廳，逐張截圖。逐項檢查資訊層級、可點區 ≥ 44px、回饋與動畫、載入與錯誤狀態、遮擋與溢出；以 /pixel-match 目標圖對齊。
 
+2026-12-08 結果：
+
+| 項目 | 結果 |
+|---|---|
+| 1440／390 走完一局截圖（`npm run manual:screens`） | 13/13 |
+| 可點區 ≥ 44px（small-targets.json，1440／390） | 皆為 `[]` |
+| 頁面不捲動、牌桌不蓋到自己與對手區（S10-1～S10-5） | 通過 |
+| 停用按鈕都有原因說明（同一列重複的原因只給螢幕閱讀器） | 通過 |
+| /pixel-match 目標圖對齊 | 未驗：Codex 額度用完，無法產生目標圖 |
+
 ## 4. 正式站
 
 合併後部署，從 https://game.yanchen.app 用兩組既有帳號進同一房完成一局 round-trip。
+
+執行方式（帳號檔不進 repo，只用路徑指過去）：
+
+```powershell
+$env:LIVE_LOBBY_ORIGIN='https://game.yanchen.app'
+$env:LIVE_ACCOUNTS_FILE='<帳號檔路徑>'   # { a: {email,password}, b: {...} }
+$env:LIVE_SHOTS_DIR='<截圖資料夾>'
+npx playwright test --config playwright.live.config.ts -g "S4-1|S4-2"
+```
+
+2026-12-08 結果：S4-1、S4-2 通過（3.0 分鐘）。兩組既有帳號從大廳登入後進同一房，打 7 局，客人 46 分、房主 32 分，客人獲勝。

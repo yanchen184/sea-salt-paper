@@ -31,13 +31,14 @@ push 到 `main` SHALL 先跑測試，通過後自動部署 Cloudflare Worker 到
 
 | 需求 | 條件 | 測試檔 | 測試名稱 | 狀態 |
 |---|---|---|---|---|
-| main 自動部署 | S4-1 | — | — | 未驗 |
-| main 自動部署 | S4-2 | — | — | 未驗 |
-| main 自動部署 | S4-3 | — | — | 未驗 |
+| main 自動部署 | S4-1 | `tests/live/deploy.spec.ts` | `[S4-1] 線上版本就是 main 的最新 commit，對局伺服器有回應` | 已驗 |
+| main 自動部署 | S4-2 | `tests/live/deploy.spec.ts` | `[S4-2] 兩個獨立瀏覽器 context 在線上網址完成一整局` | 已驗 |
+| main 自動部署 | S4-3 | `tests/live/deploy.spec.ts` | `[S4-3] 一個瀏覽器在線上網址開單人遊戲配 1 個 AI，打完一整場` | 未驗 |
 | 公開流程圖 | S7-1 | `tests/e2e/flow-page.spec.ts` | `[S7-1] 匯出頁顯示與本機 Flow Board 相同的節點分欄、驗收條件與測試狀態` | 已驗 |
 | 公開流程圖 | S7-2 | `tests/e2e/flow-page.spec.ts` | `[S7-2] 線上版唯讀：沒有領取按鈕、領取紀錄、commit 清單，也不連即時同步` | 已驗 |
 | 公開流程圖 | S7-3 | `tests/e2e/flow-page.spec.ts` | `[S7-3] 頁面標示建置時的 commit；CI 用 VITE_COMMIT_SHA／GITHUB_SHA，本機用 HEAD` | 已驗 |
 | 公開流程圖 | S7-4 | `tests/e2e/flow-page.spec.ts` | `[S7-4] 匯出只新增 flow/index.html，遊戲本身的檔案不變` | 已驗 |
 
-- S4-1 由 `.github/workflows/deploy-salt.yml` 在部署後檢查：線上 commit 標示等於這次的 commit，`/api/ws` 回 426。這是 CI 步驟，不是帶編號的測試。
-- S4-2、S4-3 的測試在 `tests/live`，要對正式站開房對局，本次沒有執行。
+- S4-1、S4-2 於 2026-12-08 對正式站執行通過：設定 `LIVE_LOBBY_ORIGIN=https://game.yanchen.app` 與 `LIVE_ACCOUNTS_FILE`（帳號檔不進 repo）後，`tests/e2e/helpers.ts` 的 `signInToLobby` 改用既有帳號呼叫大廳 `/api/auth/login`，不註冊新帳號。
+- 2026-12-08 GitHub Actions 已停用，`.github/workflows/deploy-salt.yml` 沒有執行；本次以 `npx wrangler deploy` 手動部署。
+- S4-3 本次沒有執行。

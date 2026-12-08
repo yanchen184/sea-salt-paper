@@ -116,6 +116,11 @@ test('[S4-2] 兩個獨立瀏覽器 context 在線上網址完成一整局', asyn
     await expect(page.getByTestId('game-status')).toHaveText('遊戲已結束')
     await expect(page.getByTestId('winner')).toHaveText(/獲勝/)
   }
+  const shots = process.env.LIVE_SHOTS_DIR
+  if (shots) {
+    await host.screenshot({ path: `${shots}/s4-2-host-game-over.png` })
+    await guest.screenshot({ path: `${shots}/s4-2-guest-game-over.png` })
+  }
 })
 
 test('[S4-3] 一個瀏覽器在線上網址開單人遊戲配 1 個 AI，打完一整場', async ({ browser }) => {

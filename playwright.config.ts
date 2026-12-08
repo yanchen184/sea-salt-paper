@@ -28,7 +28,7 @@ export default defineConfig({
       command: `npx wrangler dev -c tests/server/wrangler.ui.toml --port ${GAME_PORT} --ip localhost --persist-to node_modules/.tmp/wrangler-e2e`,
       port: Number(GAME_PORT),
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 180_000,
     },
     {
       command: `npx vite --host localhost --port ${WEB_PORT} --strictPort`,

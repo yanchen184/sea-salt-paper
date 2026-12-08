@@ -34,3 +34,4 @@ playwright-report
 # Flow Board 領取紀錄
 .flow-board/
 .wrangler/
+artifacts/
