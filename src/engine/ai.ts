@@ -6,6 +6,7 @@ const DUO_KINDS = new Set(['crab', 'boat', 'fish', 'shark', 'swimmer'])
 const DUO_PARTNER: Readonly<Record<string, string>> = { crab: 'crab', boat: 'boat', fish: 'fish', shark: 'swimmer', swimmer: 'shark' }
 const PARTIAL_VALUE = 0.5
 const COLOR_TIE_BREAK = 0.05
+const HIDDEN_CARD_ESTIMATE = 1
 
 /** 這張牌加入 mine 後增加的卡牌分，加上尚未成形的潛力 */
 function cardValue(card: Card, mine: readonly Card[]): number {
@@ -56,6 +57,30 @@ function chooseDraw(state: GameState, mine: readonly Card[], piles: PileIndex[],
   return fallback ? { type: 'TAKE_DISCARD', pile: fallback.pile } : null
 }
 
+/** 手牌最多者；平手偷總分最高者；再平手偷自己下一位起最近的人 */
+function chooseStealTarget(state: GameState, targets: readonly string[]): string | undefined {
+  const n = state.players.length
+  return best(targets, (id) => {
+    const index = state.players.findIndex((p) => p.id === id)
+    const player = state.players[index]
+    if (!player) return -Infinity
+    const distance = (index - state.current + n) % n
+    return player.hand.length * 10_000 + player.score * 10 + (n - distance)
+  })
+}
+
+/**
+ * 規格 G11-6：對手的威脅估成「場上卡牌分 + 每張手牌 1 分」（只用公開資訊）。
+ * 自己的卡牌分不低於每位對手的估值才宣告 LAST CHANCE。
+ */
+function chooseDeclare(state: GameState, me: PlayerState): Extract<Action, { type: 'DECLARE' }> {
+  const mine = cardPoints(myCards(me)).total
+  const threat = Math.max(
+    ...state.players.filter((p) => p.id !== me.id).map((p) => cardPoints(p.field).total + p.hand.length * HIDDEN_CARD_ESTIMATE),
+  )
+  return { type: 'DECLARE', kind: mine >= threat ? 'lastChance' : 'stop' }
+}
+
 function chooseActions(state: GameState, me: PlayerState): Action {
   const legal = getLegalActions(state, me.id)
   const duo = legal.duos[0]
@@ -67,12 +92,12 @@ function chooseActions(state: GameState, me: PlayerState): Action {
       if (pile !== undefined) action.crab = { pile }
     }
     if (kinds.includes('shark')) {
-      const targetId = best(legal.stealTargets, (id) => state.players.find((p) => p.id === id)?.hand.length ?? 0)
+      const targetId = chooseStealTarget(state, legal.stealTargets)
       if (targetId !== undefined) action.steal = { targetId }
     }
     return action
   }
-  if (legal.declare) return { type: 'DECLARE', kind: 'stop' }
+  if (legal.declare) return chooseDeclare(state, me)
   return { type: 'END_TURN' }
 }
 

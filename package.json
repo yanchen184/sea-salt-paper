@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "selfplay": "tsx scripts/self-play.ts",
     "flow:board": "tsx scripts/flow-board/server.ts",
     "flow": "tsx scripts/flow-board/cli.ts",
     "test:board": "vitest run --config vitest.board.config.ts",
