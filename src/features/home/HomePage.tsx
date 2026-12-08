@@ -78,14 +78,14 @@ export function HomePage({ account, initialCode = '', onEnter, onLogout }: HomeP
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-4 py-10 desk:grid desk:max-w-[75.75rem] desk:grid-cols-[585fr_603fr] desk:content-center desk:gap-x-[22px] desk:gap-y-[18px] desk:px-4">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-4 py-10 desk:grid desk:max-w-[75.75rem] desk:grid-cols-[minmax(0,585fr)_minmax(0,604fr)] desk:content-center desk:gap-x-[22px] desk:gap-y-[16px] desk:px-0">
       <header className="text-center desk:col-start-1 desk:row-span-3 desk:row-start-1 desk:flex desk:flex-col desk:items-center desk:justify-center desk:gap-8 desk:rounded-3xl desk:bg-surface desk:px-11 desk:py-10 desk:shadow-sm">
         <div>
           <h1 className="text-4xl font-bold text-heading desk:text-[96px] desk:leading-none desk:tracking-wide">海鹽與紙</h1>
-          <p className="mt-2 text-sm text-ink-muted desk:mt-7 desk:flex desk:items-center desk:gap-4 desk:text-[28px] desk:text-ink">
-            <span aria-hidden className="hidden h-px w-11 bg-ink desk:block" />
+          <p className="mt-2 text-sm text-ink-muted desk:mt-7 desk:flex desk:items-center desk:gap-4 desk:whitespace-nowrap desk:text-[28px] desk:text-ink">
+            <span aria-hidden className="hidden h-px w-11 shrink-0 bg-ink desk:block" />
             Sea Salt &amp; Paper · 線上 2–4 人
-            <span aria-hidden className="hidden h-px w-11 bg-ink desk:block" />
+            <span aria-hidden className="hidden h-px w-11 shrink-0 bg-ink desk:block" />
           </p>
         </div>
         <ShowcaseFan />
@@ -104,7 +104,7 @@ export function HomePage({ account, initialCode = '', onEnter, onLogout }: HomeP
         </p>
       </header>
 
-      <section className="space-y-2 rounded-2xl bg-surface p-5 shadow-sm desk:col-start-2 desk:flex desk:flex-col desk:justify-center desk:space-y-4 desk:rounded-3xl desk:px-8">
+      <section className="space-y-2 rounded-2xl bg-surface p-5 shadow-sm desk:col-start-2 desk:flex desk:flex-col desk:justify-center desk:min-h-[170px] desk:space-y-4 desk:rounded-3xl desk:px-8">
         <label htmlFor="nickname" className="block text-sm font-medium text-ink desk:text-[26px] desk:font-semibold">
           暱稱（1–{NICKNAME_MAX} 字）
         </label>
@@ -121,7 +121,7 @@ export function HomePage({ account, initialCode = '', onEnter, onLogout }: HomeP
         {!nameOk && nickname.length > 0 && <p className="text-xs text-rose-600">暱稱需為 1–{NICKNAME_MAX} 字</p>}
       </section>
 
-      <section className="space-y-4 rounded-2xl bg-surface p-5 shadow-sm desk:col-start-2 desk:flex desk:flex-col desk:justify-center desk:space-y-5 desk:rounded-3xl desk:px-8">
+      <section className="space-y-4 rounded-2xl bg-surface p-5 shadow-sm desk:col-start-2 desk:flex desk:flex-col desk:justify-center desk:min-h-[264px] desk:space-y-5 desk:rounded-3xl desk:px-8">
         <button
           type="button"
           data-testid="create-room"
@@ -155,7 +155,7 @@ export function HomePage({ account, initialCode = '', onEnter, onLogout }: HomeP
         </form>
       </section>
 
-      <section data-testid="solo" className="space-y-3 rounded-2xl bg-surface p-5 shadow-sm desk:col-start-2 desk:flex desk:flex-col desk:justify-center desk:space-y-6 desk:rounded-3xl desk:px-6">
+      <section data-testid="solo" className="space-y-3 rounded-2xl bg-surface p-5 shadow-sm desk:col-start-2 desk:flex desk:flex-col desk:justify-center desk:min-h-[196px] desk:space-y-6 desk:rounded-3xl desk:px-6">
         <h2 className="font-semibold text-heading desk:px-2 desk:text-[36px] desk:font-bold">單人遊戲：和 AI 對戰</h2>
         <div className="grid grid-cols-3 gap-2 desk:gap-3">
           {SOLO_AI_COUNTS.map((n) => (
@@ -173,7 +173,7 @@ export function HomePage({ account, initialCode = '', onEnter, onLogout }: HomeP
         </div>
       </section>
 
-      <div className="desk:col-span-2">
+      <div className="desk:col-span-2 desk:empty:hidden">
         <ErrorBanner message={error} onDismiss={() => setError(null)} />
       </div>
     </main>
