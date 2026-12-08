@@ -94,7 +94,7 @@ export function RoomPage({ code, uid, nickname }: RoomPageProps) {
   const banner = <ErrorBanner message={kicked ? null : error} onDismiss={() => setError(null)} />
   if (inGame)
     return (
-      <main className="mx-auto flex h-[100dvh] max-w-6xl flex-col overflow-hidden px-2 py-2 sm:px-4">
+      <main className="mx-auto flex h-[100dvh] max-w-6xl flex-col overflow-hidden px-2 py-2 sm:px-4 desk:max-w-none desk:px-3">
         {reconnecting}
         {body}
         <div className="fixed inset-x-2 bottom-2 z-30 mx-auto max-w-xl">{banner}</div>

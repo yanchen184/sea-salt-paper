@@ -8,6 +8,7 @@ export default {
       screens: {
         tall: { raw: '(min-width: 640px) and (min-height: 800px)' },
         short: { raw: '(max-height: 700px)' },
+        desk: { raw: '(min-width: 1024px) and (min-height: 820px)' },
       },
       colors: {
         surface: token('surface'),
