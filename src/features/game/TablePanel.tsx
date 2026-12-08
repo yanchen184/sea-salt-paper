@@ -17,9 +17,9 @@ export function TablePanel({ game, targets, busy, onAction }: TablePanelProps) {
     <section aria-label="桌面" className="flex items-end justify-center gap-4 rounded-2xl bg-surface/75 p-2 text-ink ring-1 ring-line backdrop-blur-sm sm:gap-8 sm:p-3">
       <figure data-anim-zone="deck" className="flex flex-col items-center gap-1">
         <PileButton testId="pile-deck" name="牌庫" target={targets.deck} busy={busy} onAction={onAction}>
-          {game.deck.length > 0 ? <CardBack label="牌庫" /> : <EmptySlot label="空" />}
+          {game.deck.length > 0 ? <CardBack size="lg" label="牌庫" /> : <EmptySlot size="lg" label="空" />}
         </PileButton>
-        <figcaption className="text-xs">
+        <figcaption className="text-xs tall:text-sm">
           牌庫 <span data-testid="deck-count">{game.deck.length}</span> 張
         </figcaption>
       </figure>
@@ -28,9 +28,9 @@ export function TablePanel({ game, targets, busy, onAction }: TablePanelProps) {
         return (
           <figure key={PILE_LABELS[i]} data-testid={`discard-${i}`} data-anim-zone={`pile-${i}`} className="flex flex-col items-center gap-1">
             <PileButton testId={`pile-${i}`} name={PILE_LABELS[i] ?? ''} target={targets.piles[i] ?? null} busy={busy} onAction={onAction}>
-              {top ? <CardView card={top} testId={`discard-top-${i}`} /> : <EmptySlot label="空" />}
+              {top ? <CardView card={top} size="lg" testId={`discard-top-${i}`} /> : <EmptySlot size="lg" label="空" />}
             </PileButton>
-            <figcaption className="text-xs">
+            <figcaption className="text-xs tall:text-sm">
               {PILE_LABELS[i]} <span data-testid={`discard-count-${i}`}>{pile.cards.length}</span> 張
             </figcaption>
           </figure>

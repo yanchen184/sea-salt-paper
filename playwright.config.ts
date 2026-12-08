@@ -35,7 +35,7 @@ export default defineConfig({
       url: `http://localhost:${WEB_PORT}/sea-salt-paper/`,
       env: { VITE_LOBBY_ORIGIN: LOBBY_ORIGIN, GAME_SERVER },
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: 180_000,
     },
   ],
 })
