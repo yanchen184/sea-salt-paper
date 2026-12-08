@@ -111,6 +111,7 @@ function startRound(s: GameState, starter: number): void {
   s.players = s.players.map((p) => ({ ...p, hand: [], field: [] }))
   s.round += 1
   s.roundStarter = starter
+  s.starterLeft = false
   s.current = starter
   s.phase = 'draw'
   s.status = 'playing'
@@ -197,7 +198,7 @@ function voidRound(s: GameState): void {
     declarerId: null,
     declarerWon: null,
     scores: s.players.map((p) => ({ playerId: p.id, cardPoints: 0, colorBonus: 0, gained: 0 })),
-    nextStarter: (s.roundStarter + 1) % s.players.length,
+    nextStarter: s.starterLeft ? s.roundStarter : (s.roundStarter + 1) % s.players.length,
   }
   s.status = 'roundEnd'
   addLog(s, `牌庫耗盡且無人宣告，第 ${s.round} 局作廢`)
@@ -542,6 +543,7 @@ export function removePlayer(state: GameState, playerId: string): ActionResult {
   s.players = s.players.filter((p) => p !== kicked)
   const count = s.players.length
   s.current = seatAfterRemoval(s.current, index, count)
+  if (index === s.roundStarter && s.status === 'playing') s.starterLeft = true
   s.roundStarter = seatAfterRemoval(s.roundStarter, index, count)
   if (s.roundResult) {
     s.roundResult = {
@@ -568,7 +570,8 @@ export function removePlayer(state: GameState, playerId: string): ActionResult {
       addLog(s, `${kicked.name} 的 LAST CHANCE 宣告取消`)
     }
     if (wasCurrent) {
-      if (s.declaration?.kind === 'lastChance' && currentPlayer(s).id === s.declaration.playerId) finishRound(s)
+      if (s.deck.length === 0 && !s.declaration) voidRound(s)
+      else if (s.declaration?.kind === 'lastChance' && currentPlayer(s).id === s.declaration.playerId) finishRound(s)
       else beginTurn(s)
     }
   }

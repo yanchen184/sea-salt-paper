@@ -207,6 +207,39 @@ describe('踢出離線玩家', () => {
     await expect(setDoc(doc(c.db, 'rooms', code, 'presence', c.uid), { lastSeen: serverTimestamp() })).rejects.toThrow()
   })
 
+  it('[G10-6] 牌庫已空且無人宣告時踢出目前玩家：本局作廢、只有房主能開下一局、被踢者重連被拒', async () => {
+    const [host, b, c] = await Promise.all([newClient(), newClient(), newClient()])
+    const code = await playing(host, b, c)
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const room = (await getDoc(doc(ctx.firestore(), 'rooms', code))).data() as Room
+      if (!room.game) throw new Error('沒有對局')
+      const current = room.game.players.findIndex((p) => p.id === c.uid)
+      await updateDoc(doc(ctx.firestore(), 'rooms', code), {
+        game: { ...room.game, deck: [], declaration: null, current, phase: 'actions', pendingDraw: [] },
+      })
+    })
+    const before = await readRoom(host, code)
+
+    await host.rooms.kickPlayer(code, host.uid, c.uid)
+
+    const after = await readRoom(host, code)
+    expect(after.version).toBe(before.version + 1)
+    expect(after.status).toBe('playing')
+    expect(after.game?.status).toBe('roundEnd')
+    expect(after.game?.roundResult?.reason).toBe('void')
+    expect(after.game?.roundResult?.scores.map((sc) => sc.playerId)).toEqual([host.uid, b.uid])
+
+    expect(await errorCode(b.rooms.sendAction(code, b.uid, { type: 'NEXT_ROUND' }, after.version))).toBe('NOT_HOST')
+    await host.rooms.sendAction(code, host.uid, { type: 'NEXT_ROUND' }, after.version)
+    const next = await readRoom(host, code)
+    expect(next.game?.status).toBe('playing')
+    expect(next.game?.round).toBe((after.game?.round ?? 0) + 1)
+    expect(next.game?.players.map((p) => p.id)).toEqual([host.uid, b.uid])
+
+    expect(await errorCode(c.rooms.joinRoom(code, { uid: c.uid, name: 'C' }))).toBe('KICKED')
+    expect((await readRoom(c, code)).kickedUids).toEqual([c.uid])
+  })
+
   it('[A5-2] 兩人局踢掉一人，剩下的玩家獲勝、房間結束', async () => {
     const [host, b] = await Promise.all([newClient(), newClient()])
     const code = await playing(host, b)
