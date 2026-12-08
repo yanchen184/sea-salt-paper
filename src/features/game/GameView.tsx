@@ -55,7 +55,7 @@ export function GameView({ room, game: latest, uid, isOffline, run, onLeave }: G
   return (
     <section data-testid="game-view" className="flex h-full min-h-0 flex-col gap-2">
       <div className="contents" inert={showResult}>
-        <header className="relative flex shrink-0 flex-col rounded-2xl bg-surface px-3 py-2 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:pr-56 desk:min-h-[4.25rem] desk:gap-x-6 desk:px-5 desk:pr-[17rem]">
+        <header className="relative flex shrink-0 flex-col rounded-2xl bg-surface px-3 py-2 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:pr-56 desk:min-h-[4.25rem] desk:gap-x-6 desk:px-5 desk:pr-[30.5rem]">
           <div className="flex flex-wrap items-baseline gap-x-3 pr-56 sm:pr-0">
             <h2 data-testid="game-status" className="text-base font-bold text-heading sm:text-lg desk:text-[28px]">
               {room.status === 'finished' ? '遊戲已結束' : '遊戲進行中'}
