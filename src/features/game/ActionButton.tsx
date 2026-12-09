@@ -24,7 +24,7 @@ export function ActionButton({ hint, busy, onClick, testId, tone = 'primary', hi
   const reasonId = `${testId}-reason`
   const caption = hideReason ? null : hint.reason
   return (
-    <div className="flex flex-col items-start gap-1 desk:flex-1 desk:items-stretch">
+    <div className="flex min-w-0 flex-col items-stretch gap-1 desk:flex-1">
       <button
         type="button"
         data-testid={testId}
@@ -32,7 +32,7 @@ export function ActionButton({ hint, busy, onClick, testId, tone = 'primary', hi
         title={hint.reason ?? undefined}
         aria-describedby={caption ? reasonId : undefined}
         onClick={onClick}
-        className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold sm:text-sm desk:min-h-[3.25rem] desk:rounded-xl desk:whitespace-nowrap desk:px-4 desk:text-lg shadow-sm transition disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted disabled:ring-0 ${TONES[tone]}`}
+        className={`min-h-11 w-full rounded-lg px-2 py-1.5 text-xs font-semibold sm:text-sm desk:min-h-[3.25rem] desk:rounded-xl desk:whitespace-nowrap desk:px-4 desk:text-lg shadow-sm transition disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted disabled:ring-0 ${TONES[tone]}`}
       >
         {children}
       </button>
