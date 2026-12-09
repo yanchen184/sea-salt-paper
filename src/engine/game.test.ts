@@ -90,21 +90,14 @@ describe('G2 回合開始', () => {
     expect(legal).toMatchObject({ declare: false, endTurn: false, duos: [] })
   })
 
-  it('[G2-3] 牌庫與兩棄牌堆皆空時跳過取牌', () => {
-    // 牌庫空、只剩右堆 1 張；b 拿走後，額外回合無牌可取
-    let s = setup({ hands: [SEVEN_A, ['boat-1', 'boat-2']], deck: [], discards: [[], ['shell-5']] })
+  it('[G2-3] 牌庫已空時不再開始新回合：帆船額外回合前本局就作廢', () => {
+    let s = setup({ hands: [SEVEN_A, ['boat-1', 'boat-2']], deck: ['shell-5'] })
     s = act(s, 'a', { type: 'DECLARE', kind: 'lastChance' })
-    expect(s.current).toBe(1)
-    expect(s.phase).toBe('draw')
-    s = act(s, 'b', { type: 'TAKE_DISCARD', pile: 1 })
+    s = act(s, 'b', { type: 'DRAW_DECK' })
     s = act(s, 'b', { type: 'PLAY_DUO', cardIds: ['boat-1', 'boat-2'] })
     s = act(s, 'b', { type: 'END_TURN' })
-    // 帆船額外回合：牌庫與棄牌堆都空 → 直接進入 actions
-    expect(s.current).toBe(1)
-    expect(s.phase).toBe('actions')
-    expect(getLegalActions(s, 'b')).toMatchObject({ drawDeck: false, takeDiscard: [], endTurn: true })
-    s = act(s, 'b', { type: 'END_TURN' })
-    expect(s.roundResult?.reason).toBe('lastChance')
+    expect(s.status).toBe('roundEnd')
+    expect(s.roundResult?.reason).toBe('void')
   })
 
   it('[G2-2] 傳入的 state 不被修改', () => {
@@ -435,11 +428,30 @@ describe('G6 回合結束', () => {
     expect(s.players.map((p) => p.score)).toEqual([3, 4])
   })
 
-  it('[G6-1] 牌庫空但已有 LAST CHANCE 時不作廢', () => {
-    let s = setup({ hands: [SEVEN_A, []], deck: [], discards: [BIG_PILE, []] })
+  it('[G6-1] LAST CHANCE 期間回合結束時牌庫已空 → 本局立即作廢、不計分', () => {
+    let s = setup({ players: 3, hands: [SEVEN_A, SEVEN_B, []], scores: [3, 4, 5], deck: ['shell-5'] })
     s = act(s, 'a', { type: 'DECLARE', kind: 'lastChance' })
-    s = pass(s, 'b')
-    expect(s.roundResult?.reason).toBe('lastChance')
+    s = act(s, 'b', { type: 'DRAW_DECK' })
+    expect(s.deck).toHaveLength(0)
+    s = act(s, 'b', { type: 'END_TURN' })
+    expect(s.status).toBe('roundEnd')
+    expect(s.roundResult).toMatchObject({ reason: 'void', declarerId: 'a', declarerWon: null })
+    expect(s.roundResult?.scores.map((x) => x.gained)).toEqual([0, 0, 0])
+    expect(s.players.map((p) => p.score)).toEqual([3, 4, 5])
+    expect(s.players[s.roundResult?.nextStarter ?? -1]?.id).toBe('b')
+  })
+
+  it('[G6-1] 宣告 LAST CHANCE 時牌庫已空 → 本局立即作廢', () => {
+    const s = act(setup({ hands: [SEVEN_A, SEVEN_B], deck: [] }), 'a', { type: 'DECLARE', kind: 'lastChance' })
+    expect(s.status).toBe('roundEnd')
+    expect(s.roundResult).toMatchObject({ reason: 'void', declarerId: 'a' })
+    expect(s.players.map((p) => p.score)).toEqual([0, 0])
+  })
+
+  it('[G6-1] 牌庫已空時宣告 STOP 照常計分', () => {
+    const s = act(setup({ hands: [SEVEN_A, SEVEN_B], deck: [] }), 'a', { type: 'DECLARE', kind: 'stop' })
+    expect(s.roundResult).toMatchObject({ reason: 'stop', declarerId: 'a' })
+    expect(s.players.map((p) => p.score)).toEqual([7, 7])
   })
 
   it('[G6-2] LAST CHANCE 中帆船額外回合照常', () => {

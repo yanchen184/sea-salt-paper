@@ -146,6 +146,12 @@ describe('G11 AI 決策', () => {
     expect(chooseAiAction(behind, 'a')).toEqual({ type: 'DECLARE', kind: 'stop' })
   })
 
+  it('[G11-6] 牌庫已空時只宣告 STOP：LAST CHANCE 會讓本局作廢', () => {
+    const mine = ['octopus-1', 'octopus-2', 'octopus-3', 'octopus-4']
+    const ahead = setup({ hands: [mine, ['penguin-1', 'fish-1', 'shell-1']], fields: [[], ['boat-1', 'boat-2']], deck: [] })
+    expect(chooseAiAction(ahead, 'a')).toEqual({ type: 'DECLARE', kind: 'stop' })
+  })
+
   it('[G11-7] 對 200 個 seed，AI 對上隨機合法動作的對手勝率 ≥ 70%', () => {
     let wins = 0
     for (let seed = 1; seed <= SEEDS; seed++) {

@@ -116,6 +116,25 @@ test('[S3-4] 本局計分時所有人攤牌', async ({ browser }) => {
   }
 })
 
+test('[S3-4] LAST CHANCE 後牌庫抽完，所有人看到本局作廢、不計分', async ({ browser }) => {
+  const { code, host, guests } = await startGame(browser, ['客人'])
+  const [guest] = guests as [Page]
+  const shells = ['shell-1', 'shell-2', 'shell-3', 'shell-4', 'shell-5']
+  await placeGame(code, { phase: 'actions', current: 0, scores: [3, 4], hands: [shells, ['crab-1']], deck: ['fish-1'] })
+
+  await host.getByTestId('declare-last-chance').click()
+  await guest.getByTestId('action-draw').click()
+  await expect(guest.getByTestId('turn-text')).toHaveText('輪到你：牌庫已空，結束回合本局就作廢、不計分')
+  await guest.getByTestId('end-turn').click()
+  for (const page of [host, guest]) {
+    await expect(page.getByTestId('round-reason')).toHaveText('房主 宣告 LAST CHANCE 後牌庫抽完，本局作廢、不計分，所有人本局 0 分')
+    await expect(page.getByTestId('reveal-gained')).toHaveText(['0', '0'])
+  }
+  const game = (await readRoom(code)).game
+  expect(game?.roundResult?.reason).toBe('void')
+  expect(game?.players.map((p) => p.score)).toEqual([3, 4])
+})
+
 test('[S3-5] 遊戲結束後由房主按「再玩一場」，其他人等待', async ({ browser }) => {
   const { code, host, guests } = await startGame(browser, ['客人'])
   const [guest] = guests as [Page]

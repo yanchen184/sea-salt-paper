@@ -46,7 +46,10 @@ export function turnText(state: GameState, uid: string): string {
     case 'crabPick':
       return '輪到你：從棄牌堆挑一張入手'
     case 'actions':
-      return '輪到你：可以打出 duo、宣告，或結束回合'
+      if (state.deck.length > 0) return '輪到你：可以打出 duo、宣告，或結束回合'
+      return state.declaration
+        ? '輪到你：牌庫已空，結束回合本局就作廢、不計分'
+        : '輪到你：牌庫已空，結束回合或宣告 LAST CHANCE 本局就作廢、不計分；宣告 STOP 照常計分'
   }
 }
 

@@ -71,4 +71,11 @@ describe('動作停用原因', () => {
     const next = hintsFor({ ...declared, phase: 'actions' }, 'b')
     expect(declareHint(next.state, 'b', next.legal).reason).toBe('本局已經有人宣告了')
   })
+
+  it('[G6-1] 牌庫已空時，回合提示說明結束回合或 LAST CHANCE 會讓本局作廢', () => {
+    const state = setup({ phase: 'actions', deck: [] })
+    expect(turnText(state, 'a')).toBe('輪到你：牌庫已空，結束回合或宣告 LAST CHANCE 本局就作廢、不計分；宣告 STOP 照常計分')
+    expect(turnText({ ...state, declaration: { kind: 'lastChance', playerId: 'b' } }, 'a')).toBe('輪到你：牌庫已空，結束回合本局就作廢、不計分')
+    expect(turnText(setup({ phase: 'actions' }), 'a')).toBe('輪到你：可以打出 duo、宣告，或結束回合')
+  })
 })

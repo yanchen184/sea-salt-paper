@@ -171,7 +171,7 @@ describe('G10 踢出玩家', () => {
     expect(s.players[s.roundResult?.nextStarter ?? -1]?.id).toBe('c')
   })
 
-  it('[G10-6] 牌庫已空但有 LAST CHANCE 宣告時踢出目前玩家，輪到下一位', () => {
+  it('[G10-6] 牌庫已空但有 LAST CHANCE 宣告時踢出目前玩家，本局作廢', () => {
     let s = act(setup({ players: 3, hands: [[], [], SEVEN_A], deck: ['shell-5'], current: 2 }), 'c', {
       type: 'DECLARE',
       kind: 'lastChance',
@@ -179,10 +179,8 @@ describe('G10 踢出玩家', () => {
     s = act(s, 'a', { type: 'DRAW_DECK' })
     expect(s.deck).toHaveLength(0)
     const t = kick(s, 'a')
-    expect(t.status).toBe('playing')
-    expect(t.players[t.current]?.id).toBe('b')
-    const ended = act(t, 'b', { type: 'END_TURN' })
-    expect(ended.roundResult?.reason).toBe('lastChance')
+    expect(t.status).toBe('roundEnd')
+    expect(t.roundResult).toMatchObject({ reason: 'void', declarerId: 'c' })
   })
 
   it('[G10-6] 牌庫已空時踢出的不是目前玩家，目前玩家結束回合才作廢', () => {

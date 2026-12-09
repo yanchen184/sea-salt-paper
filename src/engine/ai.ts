@@ -72,8 +72,10 @@ function chooseStealTarget(state: GameState, targets: readonly string[]): string
 /**
  * 規格 G11-6：對手的威脅估成「場上卡牌分 + 每張手牌 1 分」（只用公開資訊）。
  * 自己的卡牌分不低於每位對手的估值才宣告 LAST CHANCE。
+ * 牌庫已空時只宣告 STOP：宣告 LAST CHANCE 會讓本局作廢（規則 §3.4）。
  */
 function chooseDeclare(state: GameState, me: PlayerState): Extract<Action, { type: 'DECLARE' }> {
+  if (state.deck.length === 0) return { type: 'DECLARE', kind: 'stop' }
   const mine = cardPoints(myCards(me)).total
   const threat = Math.max(
     ...state.players.filter((p) => p.id !== me.id).map((p) => cardPoints(p.field).total + p.hand.length * HIDDEN_CARD_ESTIMATE),
