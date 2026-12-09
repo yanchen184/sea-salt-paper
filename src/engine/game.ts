@@ -192,16 +192,18 @@ function finishRound(s: GameState): void {
   }
 }
 
+/** 規則 §3.4：回合結束時牌庫已空，本局立即結束、不計分（含 LAST CHANCE 期間） */
 function voidRound(s: GameState): void {
+  const declarerId = s.declaration?.playerId ?? null
   s.roundResult = {
     reason: 'void',
-    declarerId: null,
+    declarerId,
     declarerWon: null,
     scores: s.players.map((p) => ({ playerId: p.id, cardPoints: 0, colorBonus: 0, gained: 0 })),
     nextStarter: s.starterLeft ? s.roundStarter : (s.roundStarter + 1) % s.players.length,
   }
   s.status = 'roundEnd'
-  addLog(s, `牌庫耗盡且無人宣告，第 ${s.round} 局作廢`)
+  addLog(s, declarerId ? `LAST CHANCE 後牌庫耗盡，第 ${s.round} 局作廢、不計分` : `牌庫耗盡且無人宣告，第 ${s.round} 局作廢、不計分`)
 }
 
 function checkMermaids(s: GameState): void {
@@ -214,21 +216,11 @@ function checkMermaids(s: GameState): void {
   addLog(s, `${winner.name} 集滿 4 張美人魚，立即獲勝`)
 }
 
-/** 規則 3.1：牌庫與兩棄牌堆皆空時跳過取牌 */
-function beginTurn(s: GameState): void {
-  if (s.deck.length === 0 && nonEmptyPiles(s).length === 0) {
-    s.phase = 'actions'
-    addLog(s, `${currentPlayer(s).name} 無牌可取，跳過取牌`)
-  } else {
-    s.phase = 'draw'
-  }
-}
-
 function advanceTurn(s: GameState): void {
   if (s.extraTurn) {
     s.extraTurn = false
     addLog(s, `${currentPlayer(s).name} 進行額外回合`)
-    beginTurn(s)
+    s.phase = 'draw'
     return
   }
   const next = (s.current + 1) % s.players.length
@@ -237,7 +229,7 @@ function advanceTurn(s: GameState): void {
     return
   }
   s.current = next
-  beginTurn(s)
+  s.phase = 'draw'
 }
 
 function drawDeck(s: GameState): ActionError | null {
@@ -400,7 +392,8 @@ function declare(s: GameState, kind: unknown): ActionError | null {
     finishRound(s)
   } else {
     addLog(s, `${player.name} 宣告 LAST CHANCE`)
-    advanceTurn(s)
+    if (s.deck.length === 0) voidRound(s)
+    else advanceTurn(s)
   }
   return null
 }
@@ -408,7 +401,7 @@ function declare(s: GameState, kind: unknown): ActionError | null {
 function endTurn(s: GameState): ActionError | null {
   if (s.phase !== 'actions') return fail('WRONG_PHASE')
   addLog(s, `${currentPlayer(s).name} 結束回合`)
-  if (s.deck.length === 0 && !s.declaration) voidRound(s)
+  if (s.deck.length === 0) voidRound(s)
   else advanceTurn(s)
   return null
 }
@@ -570,9 +563,9 @@ export function removePlayer(state: GameState, playerId: string): ActionResult {
       addLog(s, `${kicked.name} 的 LAST CHANCE 宣告取消`)
     }
     if (wasCurrent) {
-      if (s.deck.length === 0 && !s.declaration) voidRound(s)
+      if (s.deck.length === 0) voidRound(s)
       else if (s.declaration?.kind === 'lastChance' && currentPlayer(s).id === s.declaration.playerId) finishRound(s)
-      else beginTurn(s)
+      else s.phase = 'draw'
     }
   }
   return { ok: true, state: s }

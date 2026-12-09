@@ -1,8 +1,9 @@
-import { getLegalActions, type GameState, type RoundResult } from '../../engine'
+import { getLegalActions, type GameState } from '../../engine'
 import { MIN_PLAYERS } from '../../rooms/types'
 import { ActionButton } from './ActionButton'
 import type { Hint } from './actionHints'
 import { CardView } from './CardView'
+import { roundTitle } from './roundTitle'
 
 const WIN_REASONS = {
   score: '達到目標分數',
@@ -13,15 +14,6 @@ const WIN_REASONS = {
 function replayHint(game: GameState): Hint {
   if (game.players.length < MIN_PLAYERS) return { enabled: false, reason: `剩不到 ${MIN_PLAYERS} 位玩家，請離開房間重新建立` }
   return { enabled: true, reason: null }
-}
-
-function roundTitle(game: GameState, result: RoundResult): string {
-  const declarer = game.players.find((p) => p.id === result.declarerId)?.name ?? '已離開的玩家'
-  if (result.reason === 'void') return '牌庫抽完且無人宣告，本局作廢，所有人 0 分'
-  if (result.reason === 'stop') return `${declarer} 宣告 STOP，每人得自己的卡牌分`
-  return result.declarerWon
-    ? `${declarer} 宣告 LAST CHANCE 成功：得卡牌分 + 顏色加分，其他人只得顏色加分`
-    : `${declarer} 宣告 LAST CHANCE 失敗：只得顏色加分，其他人得卡牌分`
 }
 
 interface ResultPanelProps {
