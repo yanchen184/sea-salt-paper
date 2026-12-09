@@ -225,3 +225,29 @@ test('[S10-5] 遊戲結束以浮層顯示，頁面不捲動', async ({ browser }
   await overlay.getByTestId('play-again').scrollIntoViewIfNeeded()
   await expectInViewport(host, overlay.getByTestId('play-again'))
 })
+
+test('[S10-6] 手機 390：動作按鈕排成三欄等寬，取牌一列、打牌與宣告一列、結束回合一列', async ({ browser }) => {
+  const page = await openHome(browser)
+  await page.setViewportSize(PHONE)
+  await createRoom(page, '房主')
+  await page.getByTestId('add-ai').click()
+  await page.getByTestId('start-game').click()
+  await expect(page.getByTestId('game-status')).toHaveText('遊戲進行中')
+
+  const ids = ['action-draw', 'action-take-0', 'action-take-1', 'play-duo', 'declare-stop', 'declare-last-chance', 'end-turn']
+  const boxes = await Promise.all(ids.map((id) => page.getByTestId(id).boundingBox()))
+  const [draw, take0, take1, duo, stop, last, end] = boxes
+  expect(boxes.every(Boolean), '七顆按鈕都要有位置').toBe(true)
+  if (!draw || !take0 || !take1 || !duo || !stop || !last || !end) return
+  for (const b of boxes) {
+    expect(Math.abs(b!.width - draw.width), '按鈕等寬').toBeLessThanOrEqual(1)
+    expect(b!.height, '可點區至少 44px').toBeGreaterThanOrEqual(44)
+  }
+  for (const [a, b] of [[draw, take0], [take0, take1], [duo, stop], [stop, last]] as const)
+    expect(Math.abs(a.y - b.y), '同一列頂端對齊').toBeLessThanOrEqual(1)
+  for (const [col, x] of [[duo, draw.x], [stop, take0.x], [last, take1.x], [end, draw.x]] as const)
+    expect(Math.abs(col.x - x), '同一欄左緣對齊').toBeLessThanOrEqual(1)
+  expect(duo.y, '打牌與宣告在取牌下一列').toBeGreaterThan(draw.y + draw.height)
+  expect(end.y, '結束回合在最後一列').toBeGreaterThan(duo.y + duo.height)
+  await expectFits(page, [page.getByTestId('end-turn')])
+})

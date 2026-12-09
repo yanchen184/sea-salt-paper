@@ -170,7 +170,7 @@ function ActionBar({ game, uid, legal, selected, busy, onAction }: ActionBarProp
           {drawHint.reason}
         </p>
       )}
-      <div className="flex flex-wrap items-start gap-x-2 gap-y-1 desk:flex-nowrap desk:gap-x-3">
+      <div data-testid="action-grid" className="grid grid-cols-3 items-start gap-x-2 gap-y-1.5 sm:flex sm:flex-wrap sm:gap-y-1 desk:flex-nowrap desk:gap-x-3">
         <ActionButton testId="action-draw" hideReason={quiet} repeatReason={drawRep} hint={drawHint} busy={busy} onClick={() => onAction({ type: 'DRAW_DECK' })}>
           抽牌庫
         </ActionButton>

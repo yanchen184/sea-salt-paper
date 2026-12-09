@@ -69,6 +69,11 @@
 - **WHEN** 本局計分或遊戲結束
 - **THEN** 結果以浮層顯示，內容在浮層內捲動，焦點移入浮層且背景不可操作
 
+#### Scenario: 手機動作列
+
+- **WHEN** 視窗寬不到 640px（Tailwind `sm` 以下，例如 390×844），輪到自己且在取牌階段
+- **THEN** 七顆動作按鈕排成三欄等寬（`src/features/game/MyPanel.tsx:173`）：抽牌庫與拿左／右堆頂牌一列，打出一對、宣告 STOP、宣告 LAST CHANCE 一列，結束回合一列；每顆高至少 44px
+
 #### Scenario: 桌機寬版
 
 - **WHEN** 視窗寬至少 1024、高至少 820（Tailwind `desk`，`tailwind.config.js:11`）
@@ -122,4 +127,5 @@
 | 桌遊版面 | S10-3 | `tests/e2e/layout.spec.ts` | `[S10-3] 對手手牌以牌背疊放，張數等於手牌張數` | 已驗 |
 | 桌遊版面 | S10-4 | `tests/e2e/layout.spec.ts` | `[S10-4] 對手抽兩張後到選定前，他的座位持續顯示兩張蓋牌與「挑選中」，選定後消失` | 已驗 |
 | 桌遊版面 | S10-5 | `tests/e2e/layout.spec.ts` | `[S10-5] 本局計分以浮層顯示，內容在浮層內捲動，頁面不捲動`、`[S10-5] 遊戲結束以浮層顯示，頁面不捲動` | 已驗 |
+| 桌遊版面 | S10-6 | `tests/e2e/layout.spec.ts` | `[S10-6] 手機 390：動作按鈕排成三欄等寬，取牌一列、打牌與宣告一列、結束回合一列` | 已驗（2026-12-09） |
 | 桌遊版面 | 桌機寬版 | `tests/manual/pixel-match.spec.ts` | `pixel-match 桌機三畫面` | 2026-12-09 於 1440×900 截圖、與目標稿並排比對（`docs/pixel-match/README.md` 差異表）；無自動斷言 |
